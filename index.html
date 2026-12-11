@@ -178,7 +178,7 @@ h1{margin:0;font-weight:400;font-size:clamp(40px,10.5vmin,84px);line-height:1.05
     <div id="title" class="ov on">
       <h1>豆まき鬼退治</h1>
       <div>
-        <div class="row"><button class="px go" id="bCont" hidden>つづきから</button><button class="px go" id="bNew">はじめる</button><button class="px gr" id="bInf">無限まめまき</button></div>
+        <div class="row"><button class="px go" id="bCont" hidden>つづきから</button><button class="px go" id="bNew">はじめる</button><button class="px gr" id="bInf">無限まめまき</button><button class="px" id="bShopT" hidden>豆屋</button></div>
         <div class="row sub"><button class="px" id="bData">セーブデータ</button><button class="px" id="bFull" hidden>全画面</button><button class="px" id="bExp"><img class="mi" alt="" width="22" height="20">エクスポート</button><button class="px" id="bImp"><img class="mi" alt="" width="22" height="20">インポート</button><input type="file" id="fImp" accept=".omame" hidden></div>
         <p class="how" id="rec" hidden></p>
         <p class="how" id="how"><span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>でねらって<kbd>Enter</kbd>で豆まき　<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>で自動ねらい</span><span class="tc">ねらって押しっぱなしで豆まき。鬼を竹垣に近づけるな！</span></p>
@@ -1633,7 +1633,7 @@ function hudTick(){
   for(const o of slotEls){const s=G.st[o.id],w=WP[o.id],busy=s.rl>0?s.rl/s.rmax:(!w.mag&&w.rate<2)?s.cd/(s.max||1):0,h=Math.round(busy*100),t=w.mag?(s.rl>0?'装填':s.ammo):'∞',v=h+'/'+t+(o.id===G.cur);
     if(v!==o.v){o.v=v;o.u.style.height=h+'%';o.m.textContent=t;o.b.classList.toggle('on',o.id===G.cur)}}
   const u=Math.floor(G.ult),b=G.en.filter(e=>e.d.boss),v=[u,S.pts,Math.ceil(S.hp),G.inf?Math.floor(G.inf.t)+'i'+G.inf.L:S.wave,G.combo,b.map(e=>Math.ceil(e.hp/e.max*200)),G.mode].join();
-  if(v===hudV)return;hudV=v;refresh();$('hint').classList.toggle('on',G.mode==='play'&&S.wave===1&&S.kills===0);$('bShop').disabled=G.mode!=='play';$('bPause').disabled=G.mode!=='play'&&G.mode!=='pause';
+  if(v===hudV)return;hudV=v;refresh();$('hint').classList.toggle('on',G.mode==='play'&&S.wave===1&&S.kills===0);$('bShop').disabled=G.mode!=='play'&&!(G.mode==='title'&&!$('bShopT').hidden);$('bPause').disabled=G.mode!=='play'&&G.mode!=='pause';
   for(const el of $('ults').children){el.firstElementChild.style.height=u+'%';el.classList.toggle('full',u>=100);el.querySelector('small').textContent=u>=100?'今だ！':u+'%'}
   $('combo').textContent=G.combo>1&&G.mode==='play'?G.combo+'連続！':'';$('combo').style.top=b.length?b.length*28+12+'px':'';
   $('boss').className=b.length&&G.mode==='play'?'on':'';$('boss').innerHTML=b.map(e=>'<p><i style="width:'+e.hp/e.max*100+'%"></i><span>'+e.d.name+(!G.inf&&BOSSES.findIndex(q=>q.includes(e.id))<Math.floor(S.wave/5)-1?' 改':'')+'</span></p>').join('')}
@@ -1665,12 +1665,15 @@ function menuKey(L,c,rep){
   else if(L.id==='shop'){
     if(c==='KeyQ'||c==='KeyE'){const t=['w','k','b','s'];held1=null;tab=t[(t.indexOf(tab)+(c==='KeyE'?1:3))%4];renderShop(true);focusBtn(btns($('list'))[0])}
     else if(tab==='k'&&(c==='KeyX'||c==='Delete'||c==='Backspace')){const a=document.activeElement,d=a&&a.dataset.id||'';if(/^s\d$/.test(d)&&beltIds()[+d[1]])act('unslot','x'+d[1])}
-    else if(c==='KeyN'||((c==='Escape'||c==='KeyB')&&back==='play'))leaveShop()}
+    else if(c==='KeyN'||((c==='Escape'||c==='KeyB')&&back==='play'))leaveShop();
+    else if((c==='Escape'||c==='KeyB')&&fromT)act('home')}
+  else if(L.id==='title'&&c==='KeyB')titleShop()
   else if(G.mode==='pause'&&(c==='Escape'||c==='KeyP'))act('resume');
   else if(G.mode==='pause'&&c==='KeyB'){G.mode='play';openShop()}}
-let back='play';
-function openShop(msg,to){back=G.mode==='play'?'play':to||'next';G.mode='shop';G.down=false;closeAll();$('shop').classList.add('on');$('shopMsg').textContent=msg||'いらっしゃい！';$('bTitle').hidden=back==='play';$('bNext').textContent=back==='play'?'庭にもどる':back==='inf'?'無限まめまきへ':'第'+S.wave+'波へ';
+let back='play',fromT=false; // fromT … タイトルの「豆屋」から入った（EscとBでタイトルへ戻る）
+function openShop(msg,to){fromT=G.mode==='title';back=G.mode==='play'?'play':to||'next';G.mode='shop';G.down=false;closeAll();$('shop').classList.add('on');$('shopMsg').textContent=msg||'いらっしゃい！';$('bTitle').hidden=back==='play';$('bNext').textContent=back==='play'?'庭にもどる':back==='inf'?'無限まめまきへ':'第'+S.wave+'波へ';
   $('next').textContent=S.wave%5===0&&back==='next'?'次は大物が来る。備えはいいか':S.wave>1&&stageOf(S.wave)!==stageOf(S.wave-1)&&back==='next'?'次の舞台は「'+THEMES[stageOf(S.wave)].name+'」':'';renderShop(true);menuOpen()}
+function titleShop(){if(G.mode==='title'&&!$('bShopT').hidden)openShop()}
 function leaveShop(){if(G.mode!=='shop')return;save();if(back==='play'){closeAll();G.mode='play';refresh()}else if(back==='inf')startInf();else{if(S.hp<=0)S.hp=maxHp();startWave(S.wave)}}
 const upCost=w=>w.id==='hand'?Math.round(60*Math.pow(1.3,S.w.hand-1)/5)*5:(l=>Math.round((w.up||w.price*.4)*Math.pow(Math.min(l,15),.85)*Math.pow(1.28,Math.max(0,l-15))/5)*5)(S.w[w.id]||1),supCost=s=>{const l=sl(s.id);return s.id==='fix'?Math.round((s.price+6*wv())*(G.inf?Math.pow(1.6,G.inf.fix):1)):Math.round(s.price*(l+1)*(l>=5?1+(l-4)*.2:1)*(l>=15?Math.pow(s.g||1.22,Math.min(l,30)-15)*Math.pow(Math.min(s.g||1.22,1.1),Math.max(0,l-30)):1)/10)*10};
 const dots=(l,n)=>'<span>'+l+' '+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'f':'')+'"></i>').join('')+'</span>';
@@ -1768,7 +1771,7 @@ function act(a,id){
   else return;
   buildSlots();hudV='';if(G.mode==='shop'){renderShop();save()}}
 function newGame(){G.inf=null;keepOld();S=fresh();G.cur='hand';G.ult=0;G.pets=[];buildSlots();startWave(1)}
-function toTitle(){endInf();autosave();clearField();closeAll();G.mode='title';setTheme(0);const has=load();$('bExp').hidden=!has;{const r=S.inf||{};$('rec').hidden=!(has&&r.t);$('rec').textContent='無限まめまきの記録　'+mmss(r.t||0)+'　Lv'+(r.L||0)+'　'+(r.k||0)+'体'}$('bCont').hidden=!has;$('bCont').textContent='第'+S.wave+'波から';$('bNew').textContent=has?'はじめから':'はじめる';$('bNew').className=has?'px':'px go';$('title').classList.add('on');pose();refresh();buildSlots();menuOpen();syncRun()}
+function toTitle(){endInf();autosave();clearField();closeAll();G.mode='title';setTheme(0);const has=load();$('bExp').hidden=!has;{const r=S.inf||{};$('rec').hidden=!(has&&r.t);$('rec').textContent='無限まめまきの記録　'+mmss(r.t||0)+'　Lv'+(r.L||0)+'　'+(r.k||0)+'体'}$('bCont').hidden=$('bShopT').hidden=!has;hudV='';$('bCont').textContent='第'+S.wave+'波から';$('bNew').textContent=has?'はじめから':'はじめる';$('bNew').className=has?'px':'px go';$('title').classList.add('on');pose();refresh();buildSlots();menuOpen();syncRun()}
 function pose(){for(const[id,x,y]of[['grn',.7,0],['red',.6,.5],['blu',.84,.6],['kid',.47,.85],['yel',.93,1]]){const e=spawn(id,W*x,GY+26+y*(H*.77-GY-26));e.an=R()*4}G.aim={x:W*.55,y:H*.72}}
 function pause(){if(G.mode!=='play')return;G.mode='pause';G.down=false;card('<h2>ひと休み</h2><dl class="keys kb-keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>カーソルを動かしてねらう</dd><dt><kbd>Enter</kbd><kbd>J</kbd></dt><dd>カーソルの場所へ豆まき</dd><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>その方向へ豆まき</dd><dt><kbd>←</kbd></dt><dd>竹垣に一番近い鬼をねらう</dd><dt><kbd>Tab</kbd><kbd>Q</kbd><kbd>E</kbd><kbd>1</kbd>〜<kbd>0</kbd></dt><dd>武器の持ちかえ（<kbd>Shift</kbd>+<kbd>Tab</kbd>で逆順）。<kbd>Tab</kbd>は押しっぱなしで次々に。撃ちながらだと、通った武器も出る</dd><dt><kbd>Z</kbd></dt><dd>必殺「鬼は外」　豆の雨で鬼をけずる</dd><dt><kbd>X</kbd></dt><dd>必殺「福は内」　福と竹垣を直し、福豆をふらせる</dd><dt><kbd>C</kbd></dt><dd>必殺「鬼やらい」　鬼を押し返す。大物によく効く</dd><dt><kbd>B</kbd><kbd>M</kbd><kbd>P</kbd></dt><dd>豆屋・音・休む</dd></dl><p>進みぐあいは自動で保存されます</p><div class="row"><button class="px go" data-a="resume">つづける</button><button class="px" data-a="shop2">豆屋</button><button class="px" data-a="home">タイトルに戻る</button></div>')}
 function swap(d,fast){const own=belt(),i=own.findIndex(w=>w.id===G.cur);if(own.length>1||i<0)pickW(own[(i+d+own.length)%own.length].id,fast)}
@@ -1802,7 +1805,8 @@ $('bExp').onclick=exportMame;$('bImp').onclick=()=>$('fImp').click();
 $('fImp').onchange=e=>{const f=e.target.files[0];e.target.value='';importMame(f)};
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();if(G.mode==='title')importMame(e.dataTransfer.files[0])});
-$('bShop').onclick=()=>{if(G.mode==='play')openShop()};
+$('bShop').onclick=()=>{if(G.mode==='play')openShop();else titleShop()};
+$('bShopT').onclick=titleShop;
 $('bNext').onclick=leaveShop;$('ults').onclick=e=>{const b=e.target.closest('.ult');if(b){goUlt(b.dataset.u);b.blur()}};
 $('bPause').onclick=()=>G.mode==='pause'?act('resume'):pause();
 $('bSnd').onclick=()=>{Snd.set(!Snd.on);$('bSnd').textContent=Snd.on?'音あり':'音なし';lsSet('mamemaki-snd',Snd.on?'1':'0');$('bSnd').blur()};
