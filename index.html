@@ -164,14 +164,14 @@ h1{margin:0;font-weight:400;font-size:clamp(40px,10.5vmin,84px);line-height:1.05
     <div id="boss"></div>
     <div id="combo"></div>
     <div id="banner" aria-live="polite"></div>
-    <div id="hint"><span><b class="kb" style="font-weight:400"><kbd>→</kbd>で豆まき　<kbd>W</kbd><kbd>S</kbd>で移動</b><b class="tc" style="font-weight:400">鬼を押しっぱなしで豆まき</b></span></div>
+    <div id="hint"><span><b class="kb" style="font-weight:400"><kbd>→</kbd>で豆まき　<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>でねらって<kbd>Enter</kbd></b><b class="tc" style="font-weight:400">鬼を押しっぱなしで豆まき</b></span></div>
     <div id="title" class="ov on">
       <h1>豆まき鬼退治</h1>
       <div>
         <div class="row"><button class="px go" id="bCont" hidden>つづきから</button><button class="px go" id="bNew">はじめる</button><button class="px gr" id="bInf">無限まめまき</button></div>
         <div class="row sub"><button class="px" id="bData">セーブデータ</button><button class="px" id="bFull" hidden>全画面</button><button class="px" id="bExp"><img class="mi" alt="" width="22" height="20">エクスポート</button><button class="px" id="bImp"><img class="mi" alt="" width="22" height="20">インポート</button><input type="file" id="fImp" accept=".omame" hidden></div>
         <p class="how" id="rec" hidden></p>
-        <p class="how" id="how"><span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>で動く　<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>で豆まき</span><span class="tc">ねらって押しっぱなしで豆まき。鬼を竹垣に近づけるな！</span></p>
+        <p class="how" id="how"><span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>でねらって<kbd>Enter</kbd>で豆まき　<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>で自動ねらい</span><span class="tc">ねらって押しっぱなしで豆まき。鬼を竹垣に近づけるな！</span></p>
       </div>
     </div>
     <div id="card" class="ov"></div>
@@ -979,9 +979,11 @@ const GROW={
  mega:{k:'w',n:'光の太さ',f:t=>Math.round(36+t*1.6)},
  geddon:{k:'count',n:'流星の数',u:'発',f:t=>18+Math.floor(t*.85)},
 };
+/* ブラックホー豆は、最後の爆発もLvで強くなる（威力がこの倍率、広さはその伸びの1割） */
+const holePow=l=>1+.15*(l-1);
 const grow=(id,l=lv(id))=>GROW[id].f(l-1),up=(id,k,z)=>GROW[id]&&GROW[id].k===k?grow(id):z;
 function growInfo(w){const o=GROW[w.id];if(!o)return'';const q=S.w[w.id],show=l=>o.k==='blast'?blastOf(w.id,l)*2:(o.f(l-1)+(/pierce|bounce/.test(o.k)&&l>=10?1:0)+(w.id==='shot'?3*((l>=15)+(l>=30)):0))*(o.m||1),
-  tx=l=>show(l).toFixed(o.k==='blast'?0:o.d||0),a=tx(q),b=q<maxLv(w.id)?tx(q+1):a;return'<span class="gr">'+o.n+' '+a+(a!==b?' → '+b:'')+(o.u||'')+'</span>'}
+  tx=l=>show(l).toFixed(o.k==='blast'?0:o.d||0),a=tx(q),b=q<maxLv(w.id)?tx(q+1):a,hp=l=>holePow(l).toFixed(2);return'<span class="gr">'+o.n+' '+a+(a!==b?' → '+b:'')+(o.u||'')+'</span>'+(w.id==='hole'?'<span class="gr">爆発力 '+hp(q)+(q<maxLv(w.id)?' → '+hp(q+1):'')+'倍</span>':'')}
 const reMul=id=>Math.max(.36,Math.pow(.93,lv(id)-1))*(id!=='hand'&&lv(id)>=20?.8:1),
   lvMul=id=>{const w=WP[id],l=lv(id);if(id==='hand')return Math.pow(1.16,Math.min(l,15)-1)*Math.pow(1.37,clamp(l-15,0,15))*Math.pow(1.2,Math.max(0,l-30));return(1+.3*(Math.min(l,15)-1))*Math.pow(1.12,Math.max(0,l-15))*(l>=30&&!BULLET[w.type]?1.5:1)*(l>=40?2:1)*(l>=5&&!w.mag&&!w.blast?1.2:1)*(l>=10&&!w.blast&&!BULLET[w.type]?1.2:1)*(l>=15&&!BULLET[w.type]?1.5:1)*(w.type==='roll'?1+.06*(Math.min(l,15)-1):1)},
   magOf=id=>Math.round(WP[id].mag*(lv(id)>=20?2:lv(id)>=5?1.5:1)),
@@ -1111,9 +1113,9 @@ const hitAt=(e,x,y,r=2)=>!e.out&&!(e.dv>0)&&Math.abs(x-e.x)<ew(e)+r&&Math.abs(y-
 
 /* ----- ダメージ ----- */
 /* 「鬼は外」のゲージは与えたダメージでたまる。ultNeed は満タンまでに必要なダメージで、鬼の体力と同じだけ波とともに増える。
-   体力のとても多い大物でも、一体からたまるのは最大60%（強化の倍率はべつ） */
-const ultNeed=()=>{const n=wv();return hpMul(n)*(G.inf&&n>50?Math.pow(1.06,n-50):1)*(700+50*n+.45*n*n)},
-  charge=(e,d)=>{if(G.ultT<=0&&G.ult<100&&G.mode!=='title')G.ult=Math.min(100,G.ult+d/Math.max(ultNeed(),e.max/.6)*100*ultGain())};
+   体力のとても多い大物でも、一体からたまるのは最大100%（強化の倍率はべつ） */
+const ultNeed=()=>{const n=wv();return hpMul(n)*(G.inf&&n>50?Math.pow(1.06,n-50):1)*(350+25*n+.12*n*n)},
+  charge=(e,d)=>{if(G.ultT<=0&&G.ult<100&&G.mode!=='title')G.ult=Math.min(100,G.ult+d/Math.max(ultNeed(),e.max)*100*ultGain())};
 /* o.dot=継続ダメージ o.z=豆の特殊効果をのせない o.blast=盾を無視 */
 function hurt(e,dmg,o={}){
   if(e.hp<=0||e.dv>0)return;
@@ -1169,7 +1171,7 @@ function fire(id){
     Snd.play(L>=25?'big':'throw')}
   else if(w.type==='gun'){const sz=up(id,'r',0);for(let i=0;i<(w.count?up(id,'count',w.count):1)+ex2*(w.count?3:1);i++){const b=a+(R()-.5)*2*(w.spread||0)+(i&&!w.count?.09*(R()>.5?1:-1):0),v=w.speed*(w.count?.85+R()*.3:1);addBul({x:mx,y:my,vx:Math.cos(b)*v,vy:Math.sin(b)*v,dmg:dm,pierce:up(id,'pierce',w.pierce||1)+pc,bounce:w.bounce?up(id,'bounce',w.bounce)+pc:0,freeze:up(id,'freeze',w.freeze),kick:up(id,'kick',w.kick||6),r:sz||(w.dmg>90?4:2),sz,k:w.dmg>90?'bigbean':'bean'})}
     G.fx.push({k:'flash',x:mx,y:my,t:.05,r:w.dmg>40?5:3});Snd.play(w.dmg>40||w.count?'big':'gun')}
-  else if(w.type==='lob'){const t=clamp(hypot(tx-mx,ty-my)/230,.3,1.1);for(let i=0;i<=ex2;i++){const ox=i?(R()-.5)*56:0,oy=i?(R()-.5)*44:0;addBul({x:mx,y:my,vx:(tx+ox-mx)/t,vy:(ty+oy-my)/t-260*t/2,g:260,life:t,dmg:dm,blast:bl,k:w.lob||'grenade',frag:up(id,'frag',0),pull:up(id,'pull',1)})}Snd.play('throw')}
+  else if(w.type==='lob'){const t=clamp(hypot(tx-mx,ty-my)/230,.3,1.1);for(let i=0;i<=ex2;i++){const ox=i?(R()-.5)*56:0,oy=i?(R()-.5)*44:0;addBul({x:mx,y:my,vx:(tx+ox-mx)/t,vy:(ty+oy-my)/t-260*t/2,g:260,life:t,dmg:dm,blast:bl,k:w.lob||'grenade',frag:up(id,'frag',0),pull:up(id,'pull',1),pow:w.lob==='hole'?holePow(lv(id)):1})}Snd.play('throw')}
   else if(w.type==='rocket'){for(let i=0;i<=ex2;i++)addBul({x:mx,y:my,vx:Math.cos(a+i*.22)*w.speed,vy:Math.sin(a+i*.22)*w.speed,dmg:dm,blast:bl,slow:w.slow,life:Math.max(.15,hypot(tx-mx,ty-my)/w.speed),k:w.slow?'natto':'rocket'});Snd.play('big')}
   else if(w.type==='flame'){const b=a+(R()-.5)*2*w.spread,q=grow(id),l0=(.5+R()*.12)*q;addBul({x:mx,y:my,vx:Math.cos(b)*w.speed*(.8+R()*.4),vy:Math.sin(b)*w.speed,dmg:dm,pierce:4,life:l0,l0,sz:Math.sqrt(q),r:6*Math.sqrt(q),k:'fire',blast0:1});Snd.play('flame')}
   else if(w.type==='roll'){addBul({x:mx,y:my+2,vx:Math.cos(a)*w.speed,vy:Math.sin(a)*w.speed,dmg:dm,pierce:999,r:15,...rollSize(lv(id)),life:5,k:'roll',kick:60+lv(id)*3});G.shake=3+lv(id)*.3;Snd.play('boom')}
@@ -1232,26 +1234,26 @@ function stepToys(dt){
     const e=d.cd<=0&&nearest(d.x,d.y,999);if(e){d.cd=.1;const a=Math.atan2(ey(e)-d.y,e.x-d.x)+(R()-.5)*.08;addBul({x:d.x+4,y:d.y+4,vx:Math.cos(a)*430,vy:Math.sin(a)*430,dmg:d.dmg,kick:4});Snd.play('gun')}});G.drones=G.drones.filter(d=>d.t>0);
   for(const k of G.tanks){k.t-=dt;k.cd-=dt;const go=W*.42;if(k.x<go)k.x+=34*dt;const e=k.cd<=0&&nearest(k.x,k.y,999);if(e){k.cd=k.iv;const a=Math.atan2(ey(e)-(k.y-14),e.x-k.x),q=hypot(e.x-k.x,ey(e)-k.y+14);addBul({x:k.x+18,y:k.y-14,vx:Math.cos(a)*320,vy:Math.sin(a)*320,dmg:k.dmg,blast:k.r,k:'rocket',life:Math.max(.12,(q-10)/320)});Snd.play('big')}if(k.t<=0)spark(k.x,k.y-10,['#fff','#8a948a'],16)}G.tanks=G.tanks.filter(k=>k.t>0);
   for(const o of G.holes){o.t-=dt;o.n+=dt;const tick=o.n>.2;if(tick)o.n-=.2;G.shake=Math.max(G.shake,1.5);for(const e of[...G.en]){if(e.hp<=0)continue;const dx=o.x-e.x,dy=o.y-ey(e),d=hypot(dx,dy);if(d>o.rg)continue;if(!e.d.boss){e.hold=(e.hold||0)+dt/G.holes.length;const q=Math.min(1,dt*2.6*o.pull*heavy())*(e.hold>holdMax()?.04:1);e.x+=dx*q;e.y=clamp(e.y+dy*q,GY+24,H-4)}if(tick&&d<o.r)hurt(e,o.dmg*.2,{blast:1,dot:1,show:R()<.4})}
-    G.eb=G.eb.filter(b=>hypot(b.x-o.x,b.y-o.y)>o.r);if(o.t<=0)boom(o.x,o.y,o.r,o.dmg*2.2)}G.holes=G.holes.filter(o=>o.t>0);
+    G.eb=G.eb.filter(b=>hypot(b.x-o.x,b.y-o.y)>o.r);if(o.t<=0){const br=o.r*(1+(o.pow-1)*.1);boom(o.x,o.y,br,o.dmg*2.2*o.pow);G.shake=Math.max(G.shake,Math.min(9,4+o.pow));G.fx.push({k:'hana',x:o.x,y:o.y,r:br,t:.7,m:.7,c:'#b07aff'});spark(o.x,o.y,['#c89aff','#6a3aa8','#fff'],24,br*2)}}G.holes=G.holes.filter(o=>o.t>0);
   if(G.mega){const m=G.mega;m.t-=dt;m.n+=dt;G.shake=Math.max(G.shake,4);if(m.n>.06){m.n-=.06;const h=hand(),a=aimA(),dx=Math.cos(a),dy=Math.sin(a),off=(e,w)=>{const px=e[0]-h.x,py=e[1]-h.y;return px*dx+py*dy>0&&Math.abs(px*dy-py*dx)<w};for(const e of[...G.en])if(off([e.x,ey(e)],Math.min(ew(e),eh(e)/2)+m.w/2))hurt(e,m.dmg,{blast:1,dot:R()<.5,kick:14});G.eb=G.eb.filter(b=>!off([b.x,b.y],m.w/2+6));Snd.play('laser')}if(m.t<=0)G.mega=null}
   for(const l of G.lines)l.t-=dt;G.lines=G.lines.filter(l=>l.t>0);
 }
 
 /* ----- 動く・ねらう -----
-   WASD  … 竹垣の内側を動きまわる
+   WASD  … 照準のカーソルを動かす（押し続けると速くなる）。子どもはカーソルの高さへついていく
+   Enter / J … カーソルの場所へ豆まき
    矢印  … その方向へ豆まき。向きの近くにいる鬼に自動でねらいが合う。← は竹垣に一番近い鬼 */
 const K={},taps=new Set(),held=c=>K[c]||taps.has(c)?1:0; // taps は1コマより短く押されたキー
 function moveHero(dt){
   G.walk=Math.max(0,G.walk-dt);
   if(G.mode==='play'){
     let dx=held('KeyD')-held('KeyA'),dy=held('KeyS')-held('KeyW');
-    if(dx||dy){G.manual=true;G.walk=.12;const n=dx&&dy?.71:1;G.hx+=dx*n*125*dt;G.hy+=dy*n*125*dt}}
+    if(dx||dy){G.manual=false;G.showAim=true;G.aimT=Math.min(.35,(G.aimT||0)+dt);const v=(dx&&dy?.71:1)*(130+G.aimT*500)*dt;G.aim.x=clamp(G.aim.x+dx*v,0,W);G.aim.y=clamp(G.aim.y+dy*v,0,H)}else G.aimT=0}
   if(!G.manual){G.hy+=(clamp(G.aim.y+14,GY+46,H-14)-G.hy)*Math.min(1,dt*4);G.hx+=(44-G.hx)*Math.min(1,dt*4)}
   G.hy=clamp(G.hy,GY+34,H-6);G.hx=clamp(G.hx,16,fenceX(G.hy)-24)}
 function keyAim(){
   const dx=held('ArrowRight')-held('ArrowLeft'),dy=held('ArrowDown')-held('ArrowUp');
   if(!dx&&!dy){G.lock=null;return false}
-  if(!G.manual){G.manual=true}
   const h=hand(),w=WP[G.cur],base=dx>0?dy*.5:dy*1,cone=dx>0?(dy?.4:.45):.55;let best=null,bs=1e9;
   const look=(o,x,y,bonus)=>{const d=hypot(x-h.x,y-h.y),df=Math.abs(Math.atan2(y-h.y,x-h.x)-base);let s;
     if(dx<0)s=x;else{if(df>cone)return;s=df*130+d*.45}
@@ -1276,7 +1278,7 @@ function step(dt){
   else if(G.mode==='title'){if(G.en.length<5&&R()<dt*.9)spawn(['kid','red','yel','blu','grn'][Math.floor(R()*5)]);
     const e=G.en.filter(e=>e.x<W-10).sort((a,b)=>a.x-b.x)[0];if(e&&e.x<W*.6){const t=G.aim;t.x+=(e.x-6-t.x)*.15;t.y+=(ey(e)-t.y)*.15;if(hypot(t.x-e.x,t.y-ey(e))<14)fire('hand')}}
   moveHero(dt);
-  if(play&&(keyAim()||G.down))fire(G.cur);else G.spin=Math.max(0,G.spin-dt*.8);
+  if(play&&(keyAim()||held('Enter')||held('NumpadEnter')||held('KeyJ')||G.down))fire(G.cur);else G.spin=Math.max(0,G.spin-dt*.8);
   // 必殺
   if(G.ultT>0){G.ultT-=dt;G.shake=Math.max(G.shake,2);
     for(let i=0;i<5+Math.min(15,ultLv())/2;i++)addBul({x:40+R()*W,y:-6,vx:60+R()*60,vy:260+R()*120,dmg:0,k:'bean',ghost:1,life:1});
@@ -1291,7 +1293,7 @@ function step(dt){
       b.vy+=b.g*h;b.x+=b.vx*h;b.y+=b.vy*h;b.life-=h;
       if(b.ghost){if(b.y>H-10*((b.x*7)%9))b.life=0;continue}
       if(b.k==='kaki'){if(b.life<=0){splash(b.x,b.y,30,b.dmg,null);spark(b.x,b.y,['#ff8a2c','#ffb84a','#c8501a'],9);Snd.play('hit')}continue}
-      if(b.k==='mine'||b.k==='hole'||b.k==='kaen'){if(b.life<=0){if(b.k==='kaen'){boom(b.x,b.y,b.blast,b.dmg);G.fires.push({x:b.x,y:b.y+8,r:b.blast,dmg:b.dmg*.9,t:5.5,n:0});if(G.fires.length>8)G.fires.shift()}else if(b.k==='mine'){G.mines.push({x:b.x,y:b.y+6,r:b.blast,dmg:b.dmg,t:30});if(G.mines.length>12)G.mines.shift()}else{G.holes.push({x:b.x,y:b.y,r:b.blast,dmg:b.dmg,t:2.6,n:0,pull:b.pull,rg:b.blast*1.5*(1+(b.pull-1)*.11)});Snd.play('ult')}}continue}
+      if(b.k==='mine'||b.k==='hole'||b.k==='kaen'){if(b.life<=0){if(b.k==='kaen'){boom(b.x,b.y,b.blast,b.dmg);G.fires.push({x:b.x,y:b.y+8,r:b.blast,dmg:b.dmg*.9,t:5.5,n:0});if(G.fires.length>8)G.fires.shift()}else if(b.k==='mine'){G.mines.push({x:b.x,y:b.y+6,r:b.blast,dmg:b.dmg,t:30});if(G.mines.length>12)G.mines.shift()}else{G.holes.push({x:b.x,y:b.y,r:b.blast,dmg:b.dmg,t:2.6,n:0,pull:b.pull,pow:b.pow,rg:b.blast*1.5*(1+(b.pull-1)*.11)});Snd.play('ult')}}continue}
       if(b.k==='grenade'){if(b.life<=0){boom(b.x,b.y,b.blast,b.dmg);for(let j=0;j<b.frag;j++){const q=(j+R()*.6)/b.frag*TAU,v=190+R()*90;addBul2.push({x:b.x,y:b.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,dmg:b.dmg*.3,mini:1,life:.45})}}continue}
       if(b.k==='rocket'||b.k==='natto')if(R()<.3)G.fx.push({k:'p',x:b.x,y:b.y,vx:0,vy:-8,g:0,t:.35,c:b.k==='natto'?'#b5722f':'#f0f0f0',s:2});
       for(const q of G.eb)if(q.hp>0&&(b.k==='roll'?rollHit(b,q.x,q.y,8,8):hypot(q.x-b.x,q.y-b.y)<8+b.r)){q.hp-=b.dmg;Snd.play('tink');spark(q.x,q.y,['#fff','#ffe23a'],4);if(q.hp<=0)spark(q.x,q.y,['#77708a','#fff'],8);if(--b.pierce<=0)b.life=0}
@@ -1616,7 +1618,7 @@ function act(a,id){
 function newGame(){G.inf=null;keepOld();S=fresh();G.cur='hand';G.ult=0;G.pets=[];buildSlots();startWave(1)}
 function toTitle(){endInf();autosave();clearField();closeAll();G.mode='title';setTheme(0);const has=load();$('bExp').hidden=!has;{const r=S.inf||{};$('rec').hidden=!(has&&r.t);$('rec').textContent='無限まめまきの記録　'+mmss(r.t||0)+'　Lv'+(r.L||0)+'　'+(r.k||0)+'体'}$('bCont').hidden=!has;$('bCont').textContent='第'+S.wave+'波から';$('bNew').textContent=has?'はじめから':'はじめる';$('bNew').className=has?'px':'px go';$('title').classList.add('on');pose();refresh();buildSlots();menuOpen()}
 function pose(){for(const[id,x,y]of[['grn',.7,0],['red',.6,.5],['blu',.84,.6],['kid',.47,.85],['yel',.93,1]]){const e=spawn(id,W*x,GY+26+y*(H*.77-GY-26));e.an=R()*4}G.aim={x:W*.55,y:H*.72}}
-function pause(){if(G.mode!=='play')return;G.mode='pause';G.down=false;card('<h2>ひと休み</h2><dl class="keys kb-keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>動く</dd><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>その方向へ豆まき</dd><dt><kbd>←</kbd></dt><dd>竹垣に一番近い鬼をねらう</dd><dt><kbd>Tab</kbd><kbd>Q</kbd><kbd>E</kbd><kbd>1</kbd>〜<kbd>0</kbd></dt><dd>武器の持ちかえ（<kbd>Shift</kbd>+<kbd>Tab</kbd>で逆順）</dd><dt><kbd>スペース</kbd></dt><dd>必殺「鬼は外」</dd><dt><kbd>B</kbd><kbd>M</kbd><kbd>P</kbd></dt><dd>豆屋・音・休む</dd></dl><p>進みぐあいは自動で保存されます</p><div class="row"><button class="px go" data-a="resume">つづける</button><button class="px" data-a="shop2">豆屋</button><button class="px" data-a="home">タイトルに戻る</button></div>')}
+function pause(){if(G.mode!=='play')return;G.mode='pause';G.down=false;card('<h2>ひと休み</h2><dl class="keys kb-keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>カーソルを動かしてねらう</dd><dt><kbd>Enter</kbd><kbd>J</kbd></dt><dd>カーソルの場所へ豆まき</dd><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>その方向へ豆まき</dd><dt><kbd>←</kbd></dt><dd>竹垣に一番近い鬼をねらう</dd><dt><kbd>Tab</kbd><kbd>Q</kbd><kbd>E</kbd><kbd>1</kbd>〜<kbd>0</kbd></dt><dd>武器の持ちかえ（<kbd>Shift</kbd>+<kbd>Tab</kbd>で逆順）</dd><dt><kbd>スペース</kbd></dt><dd>必殺「鬼は外」</dd><dt><kbd>B</kbd><kbd>M</kbd><kbd>P</kbd></dt><dd>豆屋・音・休む</dd></dl><p>進みぐあいは自動で保存されます</p><div class="row"><button class="px go" data-a="resume">つづける</button><button class="px" data-a="shop2">豆屋</button><button class="px" data-a="home">タイトルに戻る</button></div>')}
 function swap(d){const own=belt(),i=own.findIndex(w=>w.id===G.cur);pickW(own[(i+d+own.length)%own.length].id)}
 function pickW(id){if(!S.w[id]||!S.belt.includes(id))return;G.cur=id;G.spin=0;const o=slotEls.find(o=>o.id===id);if(o){const s=$('slots');s.scrollTo({left:o.b.offsetLeft-s.offsetLeft-s.clientWidth/2+36,behavior:'smooth'})}}
 
