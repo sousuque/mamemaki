@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>豆まき鬼退治</title>
 <meta name="claude:search" content="ドット絵の節分シューティングゲーム。庭に押し寄せる鬼に豆を投げて退治し、ためた福豆で豆グナム、豆ートイーグル、豆ットランチャーなどの豆武器や特別な豆を買って強くなる。夕暮れの庭から鬼ヶ島まで全22ステージ200波のタワーディフェンス風で、終わりなく鬼が押し寄せる無限モードもある。キーボード（WASDと矢印）、マウス、スマホで遊べる。Setsubun bean-throwing pixel art defense shooter game.">
+<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABYUlEQVR4nO3YvRHCMAwFYEZgBHpaBmIeJqLMSNkgVBQx905/lh2ipzt1EEnfYZv4cmEwGIzEuF9vmydn990tygF4Bz4NSFkA1Pi6PE25vB67/BuQsgDSwNv63qUXhABHA7AOfjoIAgAAaXAvhLQ5EmAWAGq49xI43FIoCxD9oxNNtBQIQAACzAH4NjJrcALMPgYJUB0gG6IdXLooGQZSBkAqhCC8IGhgNHj6FVpZAPQg1LjUmDetfXTbLMsCaAtpIaww0vfTj82yAFIh7wWHdRNtc9hlKgEAQK9LzihwFKCFIAACQA+KNtZugtY61sHNm2FZAOsx421MC9A7CdAbwJuj6hAgCpD1Ex1VBw0Oj8HyAC1EdmNtnax67peh8gCzlkK0nvb1+mdwAighvA1qG0Of82b7fAJoAbQQvRuL1gsPTAAlhLVBaVBtPWuGByeAESS7sWEDWhspB8BgMBiME8UHmIuD+mgJM6MAAAAASUVORK5CYII=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <style>
@@ -168,7 +169,7 @@ h1{margin:0;font-weight:400;font-size:clamp(40px,10.5vmin,84px);line-height:1.05
       <h1>豆まき鬼退治</h1>
       <div>
         <div class="row"><button class="px go" id="bCont" hidden>つづきから</button><button class="px go" id="bNew">はじめる</button><button class="px gr" id="bInf">無限まめまき</button></div>
-        <div class="row sub"><button class="px" id="bData">セーブデータ</button><button class="px" id="bFull" hidden>全画面</button><button class="px" id="bExp"><img class="mi" alt="" width="22" height="20">エクスポート</button><button class="px" id="bImp"><img class="mi" alt="" width="22" height="20">インポート</button><input type="file" id="fImp" accept=".mame" hidden></div>
+        <div class="row sub"><button class="px" id="bData">セーブデータ</button><button class="px" id="bFull" hidden>全画面</button><button class="px" id="bExp"><img class="mi" alt="" width="22" height="20">エクスポート</button><button class="px" id="bImp"><img class="mi" alt="" width="22" height="20">インポート</button><input type="file" id="fImp" accept=".omame" hidden></div>
         <p class="how" id="rec" hidden></p>
         <p class="how" id="how"><span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>で動く　<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>で豆まき</span><span class="tc">ねらって押しっぱなしで豆まき。鬼を竹垣に近づけるな！</span></p>
       </div>
@@ -1025,23 +1026,24 @@ async function recover(){try{const d=parse(await idbDo('readonly',s=>s.get('save
 const toCode=()=>'MAME1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 const fromCode=c=>{try{c=c.replace(/\s+/g,'');if(!c.startsWith('MAME1.'))return null;return parse(decodeURIComponent(escape(atob(c.slice(6)))))}catch(e){return null}};
 const keepOld=()=>{const j=lsGet(KEY)||memSave;if(parse(j))lsSet(OLD,j)};
-/* ----- データファイル（.mame） -----
-   中身は JSON。{format:'mame', version:1, data:セーブデータ} */
-const pad2=v=>String(v).padStart(2,'0'),mameName=()=>{const d=new Date();return'Mamemaki_'+pad2(d.getMonth()+1)+pad2(d.getDate())+'.mame'};
+/* ----- データファイル（.omame） -----
+   名前は Mamemaki_月日_時分.omame。中身は JSON で {format:'mame', version:1, data:セーブデータ}。
+   前の拡張子 .mame は読み込まない */
+const pad2=v=>String(v).padStart(2,'0'),mameName=()=>{const d=new Date();return'Mamemaki_'+pad2(d.getMonth()+1)+pad2(d.getDate())+'_'+pad2(d.getHours())+pad2(d.getMinutes())+'.omame'};
 const toMame=()=>JSON.stringify({format:'mame',game:'豆まき鬼退治',version:1,exported:Date.now(),data:S},null,1);
 const fromMame=t=>{try{const o=JSON.parse(t);return o&&o.format==='mame'?parse(JSON.stringify(o.data)):null}catch(e){return null}};
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 function noteCard(title,msg){card('<h2></h2><p></p><div class="row"><button class="px go" data-a="home" data-f>とじる</button></div>');$('card').querySelector('h2').textContent=title;$('card').querySelector('p').textContent=msg}
 function exportMame(){
   if(!load()){Snd.play('no');return}
-  // claude.ai の公開ページは枠の中で動き、.mame の保存が許されていない
-  if(inFrame){dataCard('公開ページでは .mame ファイルを保存できません。「コードを出す」を使うか、ダウンロードしたゲームで書き出してください。');return}
+  // claude.ai の公開ページは枠の中で動き、.omame の保存が許されていない
+  if(inFrame){dataCard('公開ページでは .omame ファイルを保存できません。「コードを出す」を使うか、ダウンロードしたゲームで書き出してください。');return}
   const n=mameName(),u=URL.createObjectURL(new Blob([toMame()],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);Snd.play('buy');
   noteCard('エクスポート',n+' を書き出しました。ダウンロードフォルダを見てください。')}
 let pending=null;
 async function importMame(file){
   if(!file)return;
-  if(!/\.mame$/i.test(file.name)){Snd.play('no');noteCard('読み込めません','読み込めるのは .mame ファイルだけです。');return}
+  if(!/\.omame$/i.test(file.name)){Snd.play('no');noteCard('読み込めません','読み込めるのは .omame ファイルだけです。');return}
   let d=null;try{if(file.size<1e6)d=fromMame(await file.text())}catch(e){}
   if(!d){Snd.play('no');noteCard('読み込めません','このファイルは豆まき鬼退治のデータではないか、こわれています。');return}
   pending=tidy(d);const has=load();
