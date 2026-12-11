@@ -111,6 +111,7 @@ h1{margin:0;font-weight:400;font-size:clamp(40px,10.5vmin,84px);line-height:1.05
 #card h2{margin:0;font-weight:400;font-size:clamp(30px,6vw,48px);line-height:1.15;text-shadow:3px 3px 0 var(--red)}
 #card p{margin:0;max-width:30em}
 #card{overflow-y:auto;place-content:safe center}
+#card input[type=text]{width:min(100%,20em);font:inherit;font-size:18px;padding:10px;border:0;box-shadow:0 0 0 3px var(--ink);background:var(--paper);color:var(--ink);-webkit-user-select:text;user-select:text}
 #card textarea{width:min(100%,30em);font:inherit;font-size:16px;padding:8px;border:0;box-shadow:0 0 0 3px var(--ink);background:var(--paper);color:var(--ink);resize:none;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
 #title .row .px{padding-inline:16px}
 #title .sub{margin-top:12px}
@@ -1089,8 +1090,48 @@ async function importMame(file){
   pending=tidy(d);const has=load();
   card('<h2>読み込みますか？</h2><p id="impMsg"></p><div class="row"><button class="px go" data-a="impok">読み込む</button><button class="px" data-a="home" data-f>やめる</button></div>');
   $('impMsg').textContent=file.name+'（第'+pending.wave+'波　福豆 '+pending.pts+'粒）'+(has?'を読み込むと、今のデータ（第'+S.wave+'波　福豆 '+S.pts+'粒）と入れかわります。':'を読み込みます。')}
+/* ----- 端末どうしの同期 -----
+   Firebase の Firestore に、セーブデータを REST で置く（firestore.rules.txt のルールが必要）。
+   パスコードから作った長い番号（PBKDF2）が置き場所の名前になり、パスコードそのものは送らない。
+   置き場所の更新時刻 ut と、最後に同期したセーブの時刻 t を覚えておき、両方で進んでいたらどちらを残すか聞く */
+const FB='https://firestore.googleapis.com/v1/projects/mamemaki/databases/(default)/documents/saves/',FBKEY='AIzaSyDNL5-VRPn8JYUY-pwWUGdVuMejrhP3rFo',SYNCK='mamemaki-sync';
+let sync=(()=>{try{const o=JSON.parse(lsGet(SYNCK));return o&&/^[0-9a-f]{64}$/.test(o.id)?o:null}catch(e){return null}})(),syBusy=false,syT=0,syAsk=null,syLater=false,syNote='',syNew=null;
+const syKeep=()=>lsSet(SYNCK,JSON.stringify(sync)),saveStr=()=>{const l=lsGet(KEY);return parse(l)?l:parse(memSave)?memSave:null},
+  syPassOf=v=>v.normalize('NFKC').trim(),sySum=d=>{d=tidy(d);const t=new Date(d.t);return'第'+d.wave+'波　福豆 '+d.pts+'粒'+(d.t?'（'+(t.getMonth()+1)+'月'+t.getDate()+'日 '+t.getHours()+':'+pad2(t.getMinutes())+'）':'')};
+async function syncId(p){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('mamemaki-sync-v1'),iterations:200000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function fbGet(id){const q=await fetch(FB+id+'?key='+FBKEY,{cache:'no-store'});if(q.status===404)return null;if(!q.ok)throw Error(q.status===403?'denied':'net');const j=await q.json(),d=parse(j.fields&&j.fields.data&&j.fields.data.stringValue);if(!d)throw Error('net');return{ut:j.updateTime,d}}
+/* ut は前に見た更新時刻。ほかの端末が先に書きかえていたら断られる */
+async function fbPut(id,str,ut){const q=await fetch(FB+id+'?key='+FBKEY+(ut?'&currentDocument.updateTime='+encodeURIComponent(ut):'&currentDocument.exists=false'),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:str}}})});if(!q.ok)throw Error(q.status===403?'denied':'net');return(await q.json()).updateTime}
+const syErr=e=>e.message==='denied'?'保存場所に断られました。Firebaseのルールを確かめてください。':'通信できませんでした。あとでもう一度ためしてください。';
+/* ほかの端末のデータをこの端末に入れる。今までのデータは「前のデータ」に残す */
+function syApply(q){keepOld();load(q.d);save();sync.ut=q.ut;sync.t=S.t;sync.ok=Date.now();syKeep();toTitle()}
+async function syncRun(manual){
+  if(!sync||inFrame||syBusy||syAsk||(!manual&&(syLater||Date.now()-syT<8000)))return;
+  syBusy=true;syT=Date.now();const me=sync,free=()=>G.mode==='title'&&(manual||!$('card').classList.contains('on'));
+  try{const q=await fbGet(me.id);if(sync!==me)return;const str=saveStr(),d=parse(str),chg=!!d&&(d.t||0)!==me.t;
+    if(q&&q.ut!==me.ut&&!(d&&(d.t||0)===(q.d.t||0))){
+      if(!free()){syNote='ほかの端末で進んだデータがあります。';return}
+      if(chg){syAsk=q;syNote='';askSync(d,q.d);return}
+      syApply(q);syNote='ほかの端末のデータを読みこみました。'}
+    else{if(d&&(!q||q.ut===me.ut)&&(!q||chg)){const ut=await fbPut(me.id,str,q&&q.ut);if(sync!==me)return;me.ut=ut;me.t=d.t||0}else if(q){me.ut=q.ut;if(d)me.t=d.t||0}
+      me.ok=Date.now();syKeep();syNote='同期しました。'}}
+  catch(e){syNote=syErr(e)}finally{syBusy=false}}
+function askSync(a,b){card('<h2>どちらで続けますか？</h2><p>この端末と、ほかの端末の両方にデータがあります。えらばなかったほうは「前のデータにもどす」で一度だけもどせます。</p><dl class="keys"><dt>この端末</dt><dd id="syA"></dd><dt>ほかの端末</dt><dd id="syB"></dd></dl><div class="row"><button class="px" data-a="syup">この端末</button><button class="px" data-a="sydown">ほかの端末</button><button class="px go" data-a="sylater" data-f>あとで</button></div>');$('syA').textContent=sySum(a);$('syB').textContent=sySum(b)}
+function syncCard(msg){const ok=sync&&sync.ok?new Date(sync.ok):null;
+  card('<h2>端末どうしで同期</h2><p id="syMsg" role="status"></p>'+(inFrame?'<p>公開ページでは同期できません。ダウンロードしたゲームで使ってください。</p>':!(window.crypto&&crypto.subtle)?'<p>このブラウザでは同期できません。</p>':sync?'<p>同じパスコードを入れた端末で、続きから遊べます。パスコードは人に教えないでください。</p><p>パスコード　<b id="syP" style="-webkit-user-select:text;user-select:text"></b></p>':'<p>パスコードを決めて入れてください（8文字以上）。別の端末では同じパスコードを入れます。ほかで使っているパスワードは使わないでください。</p><input type="text" id="syPass" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="パスコード" placeholder="パスコード">')+'<div class="row">'+(inFrame||!(window.crypto&&crypto.subtle)?'':sync?'<button class="px" data-a="synow">今すぐ同期</button><button class="px" data-a="syoff">同期をやめる</button>':'<button class="px" data-a="symake">おまかせで作る</button><button class="px" data-a="systart">同期をはじめる</button>')+'<button class="px go" data-a="home" data-f>とじる</button></div>');
+  if($('syP'))$('syP').textContent=sync.p;$('syMsg').textContent=msg||(sync?(syNote||'')+(ok?'　最後の同期 '+(ok.getMonth()+1)+'月'+ok.getDate()+'日 '+ok.getHours()+':'+pad2(ok.getMinutes()):''):'')}
+/* 同期をはじめる。はじめてのパスコードなら、打ちまちがいでないか確かめる */
+async function syncStart(){const p=syPassOf($('syPass').value),say=m=>{if($('syMsg'))$('syMsg').textContent=m};
+  if([...p].length<8){Snd.play('no');say('パスコードは8文字以上にしてください。');return}
+  if(syBusy)return;syBusy=true;say('調べています…');
+  try{const id=await syncId(p),q=await fbGet(id);if(!$('syPass'))return;
+    syNew={p,id};if(q)syncLink();else{card('<h2>新しく作りますか？</h2><p>このパスコードのデータはまだありません。別の端末ですでに使っているなら、打ちまちがいです。</p><p>パスコード　<b id="syP"></b></p><div class="row"><button class="px go" data-a="sylink">新しく作る</button><button class="px" data-a="sync" data-f>入れなおす</button></div>');$('syP').textContent=p}}
+  catch(e){Snd.play('no');say(syErr(e))}finally{syBusy=false}}
+function syncLink(){if(!syNew)return;sync={...syNew,ut:'',t:-1,ok:0};syNew=null;syLater=false;syKeep();setTimeout(syncNow,0)}
+async function syncNow(){syncCard('同期しています…');syLater=false;await syncRun(true);if(!syAsk&&sync&&G.mode==='title')syncCard()}
+async function syncUp(){const q=syAsk;syAsk=null;if(!q||!sync)return;const str=saveStr(),d=parse(str);try{const ut=await fbPut(sync.id,str,q.ut);lsSet(OLD,JSON.stringify(q.d));sync.ut=ut;sync.t=d.t||0;sync.ok=Date.now();syKeep();syNote='この端末のデータを保存しました。'}catch(e){syNote=syErr(e)}syncCard()}
 function dataCard(msg){const has=load(),old=parse(lsGet(OLD)),d=new Date(S.t);
-  card('<h2>セーブデータ</h2><p id="svMsg" role="status"></p><p>'+(lsOK||idOK?'進みぐあいはこのブラウザに自動で保存され、ゲームが新しくなっても残ります。別の端末や別のブラウザで続けるときは、引きつぎコードを使ってください。':'このブラウザでは自動保存が使えません。引きつぎコードを控えておいてください。')+'</p><textarea id="svCode" rows="3" spellcheck="false" aria-label="引きつぎコード" placeholder="ここに引きつぎコードを貼りつける"></textarea><div class="row">'+(has?'<button class="px" data-a="svcopy">コードを出す</button>':'')+'<button class="px" data-a="svload">コードを読みこむ</button>'+(old?'<button class="px" data-a="svold">前のデータにもどす</button>':'')+'<button class="px go" data-a="home" data-f>とじる</button></div>');
+  card('<h2>セーブデータ</h2><p id="svMsg" role="status"></p><p>'+(lsOK||idOK?'進みぐあいはこのブラウザに自動で保存され、ゲームが新しくなっても残ります。別の端末や別のブラウザで続けるときは、引きつぎコードを使ってください。':'このブラウザでは自動保存が使えません。引きつぎコードを控えておいてください。')+'</p><textarea id="svCode" rows="3" spellcheck="false" aria-label="引きつぎコード" placeholder="ここに引きつぎコードを貼りつける"></textarea><div class="row">'+(has?'<button class="px" data-a="svcopy">コードを出す</button>':'')+'<button class="px" data-a="sync">端末どうしで同期</button><button class="px" data-a="svload">コードを読みこむ</button>'+(old?'<button class="px" data-a="svold">前のデータにもどす</button>':'')+'<button class="px go" data-a="home" data-f>とじる</button></div>');
   $('svMsg').textContent=msg||(has?'第'+S.wave+'波　福豆 '+S.pts+'粒'+(S.t?'　保存 '+(d.getMonth()+1)+'月'+d.getDate()+'日 '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'):''):'まだセーブデータがありません')}
 
 /* ----- 波 ----- */
@@ -1441,7 +1482,7 @@ function damage(n){if(G.mode!=='play'||G.endT||(ulting()&&ultLv()>=40))return;S.
   if(S.hp<=0){S.hp=0;G.mode='over';Snd.play('lose');G.down=false;if(G.inf){infOver();return}
   card('<h2>福が逃げた…</h2><p>第'+S.wave+'波で力つきた。福豆と武器はそのまま。豆屋で備えて、もう一度。</p><div class="row"><button class="px go" data-a="retry">もう一度</button><button class="px" data-a="shop">豆屋へ</button></div>')}refresh()}
 function waveEnd(){
-  const n=S.wave,b=Math.round((30+12*n)*okMul()*(1+.25*sl('neko')));S.pts+=b;S.wave=n+1;S.hp=Math.min(maxHp(),S.hp+10);clearField();save();
+  const n=S.wave,b=Math.round((30+12*n)*okMul()*(1+.25*sl('neko')));S.pts+=b;S.wave=n+1;S.hp=Math.min(maxHp(),S.hp+10);clearField();save();syncRun();
   if(n===LAST){G.mode='clear';card('<h2>福は内！<br>鬼退治、成功！</h2><p>鬼神 大嶽丸を打ち破り、すべての里に春が来た。退治した鬼は全部で'+S.kills+'体。ここから先は、終わりのない節分が待っている。</p><div class="row"><button class="px go" data-a="shop">まだまだ続ける</button></div>');refresh()}
   else{G.mode='next';openShop('第'+n+'波クリア！ 福豆 +'+b)}}
 
@@ -1695,6 +1736,15 @@ function act(a,id){
   else if(a==='reset'){card('<h2>はじめから？</h2><p>福豆も武器もなくなり、第1波にもどる。今のデータは「セーブデータ」から一度だけもどせる。</p><div class="row"><button class="px go" data-a="reset2">はじめから</button><button class="px" data-a="home" data-f>やめる</button></div>');return}
   else if(a==='reset2'){newGame();return}
   else if(a==='impok'){if(pending){keepOld();load(pending);pending=null;save();Snd.play('buy');noteCard('読み込みました','第'+S.wave+'波から続けられます。')}return}
+  else if(a==='sync'){syNew=null;syncCard();return}
+  else if(a==='symake'){const c='abcdefghjkmnpqrstuvwxyz23456789',v=crypto.getRandomValues(new Uint32Array(12));$('syPass').value=[...v].map((x,i)=>(i&&i%4===0?'-':'')+c[x%c.length]).join('');return}
+  else if(a==='systart'){syncStart();return}
+  else if(a==='sylink'){syncLink();return}
+  else if(a==='synow'){syncNow();return}
+  else if(a==='syoff'){sync=null;syAsk=null;syNote='';try{localStorage.removeItem(SYNCK)}catch(e){}syncCard('同期をやめました。この端末のデータは残っています。');return}
+  else if(a==='syup'){syncUp();return}
+  else if(a==='sydown'){const q=syAsk;syAsk=null;if(q&&sync){syApply(q);syNote='ほかの端末のデータを読みこみました。';syncCard()}return}
+  else if(a==='sylater'){syAsk=null;syLater=true;toTitle();return}
   else if(a==='svcopy'){const c=toCode(),t=$('svCode');t.value=c;t.focus();t.select();const m=ok=>{if($('svMsg'))$('svMsg').textContent=ok?'引きつぎコードをコピーしました':'下のコードを選んでコピーしてください'};try{navigator.clipboard.writeText(c).then(()=>m(1),()=>m(0))}catch(e){m(0)}return}
   else if(a==='svload'){const d=fromCode($('svCode').value);if(!d){Snd.play('no');$('svMsg').textContent=$('svCode').value.trim()?'コードが正しくないようです':'コードを貼りつけてから押してください';return}keepOld();load(d);save();Snd.play('buy');dataCard('第'+S.wave+'波のデータを読みこみました');return}
   else if(a==='svold'){const d=parse(lsGet(OLD));if(d){keepOld();load(d);save();Snd.play('buy');dataCard('第'+S.wave+'波のデータにもどしました')}return}
@@ -1702,7 +1752,7 @@ function act(a,id){
   else return;
   buildSlots();hudV='';if(G.mode==='shop'){renderShop();save()}}
 function newGame(){G.inf=null;keepOld();S=fresh();G.cur='hand';G.ult=0;G.pets=[];buildSlots();startWave(1)}
-function toTitle(){endInf();autosave();clearField();closeAll();G.mode='title';setTheme(0);const has=load();$('bExp').hidden=!has;{const r=S.inf||{};$('rec').hidden=!(has&&r.t);$('rec').textContent='無限まめまきの記録　'+mmss(r.t||0)+'　Lv'+(r.L||0)+'　'+(r.k||0)+'体'}$('bCont').hidden=!has;$('bCont').textContent='第'+S.wave+'波から';$('bNew').textContent=has?'はじめから':'はじめる';$('bNew').className=has?'px':'px go';$('title').classList.add('on');pose();refresh();buildSlots();menuOpen()}
+function toTitle(){endInf();autosave();clearField();closeAll();G.mode='title';setTheme(0);const has=load();$('bExp').hidden=!has;{const r=S.inf||{};$('rec').hidden=!(has&&r.t);$('rec').textContent='無限まめまきの記録　'+mmss(r.t||0)+'　Lv'+(r.L||0)+'　'+(r.k||0)+'体'}$('bCont').hidden=!has;$('bCont').textContent='第'+S.wave+'波から';$('bNew').textContent=has?'はじめから':'はじめる';$('bNew').className=has?'px':'px go';$('title').classList.add('on');pose();refresh();buildSlots();menuOpen();syncRun()}
 function pose(){for(const[id,x,y]of[['grn',.7,0],['red',.6,.5],['blu',.84,.6],['kid',.47,.85],['yel',.93,1]]){const e=spawn(id,W*x,GY+26+y*(H*.77-GY-26));e.an=R()*4}G.aim={x:W*.55,y:H*.72}}
 function pause(){if(G.mode!=='play')return;G.mode='pause';G.down=false;card('<h2>ひと休み</h2><dl class="keys kb-keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>カーソルを動かしてねらう</dd><dt><kbd>Enter</kbd><kbd>J</kbd></dt><dd>カーソルの場所へ豆まき</dd><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>その方向へ豆まき</dd><dt><kbd>←</kbd></dt><dd>竹垣に一番近い鬼をねらう</dd><dt><kbd>Tab</kbd><kbd>Q</kbd><kbd>E</kbd><kbd>1</kbd>〜<kbd>0</kbd></dt><dd>武器の持ちかえ（<kbd>Shift</kbd>+<kbd>Tab</kbd>で逆順）</dd><dt><kbd>Z</kbd></dt><dd>必殺「鬼は外」　豆の雨で鬼をけずる</dd><dt><kbd>X</kbd></dt><dd>必殺「福は内」　福と竹垣を直し、福豆をふらせる</dd><dt><kbd>C</kbd></dt><dd>必殺「鬼やらい」　鬼を押し返す。大物によく効く</dd><dt><kbd>B</kbd><kbd>M</kbd><kbd>P</kbd></dt><dd>豆屋・音・休む</dd></dl><p>進みぐあいは自動で保存されます</p><div class="row"><button class="px go" data-a="resume">つづける</button><button class="px" data-a="shop2">豆屋</button><button class="px" data-a="home">タイトルに戻る</button></div>')}
 function swap(d){const own=belt(),i=own.findIndex(w=>w.id===G.cur);pickW(own[(i+d+own.length)%own.length].id)}
@@ -1739,7 +1789,7 @@ $('bPause').onclick=()=>G.mode==='pause'?act('resume'):pause();
 $('bSnd').onclick=()=>{Snd.set(!Snd.on);$('bSnd').textContent=Snd.on?'音あり':'音なし';lsSet('mamemaki-snd',Snd.on?'1':'0');$('bSnd').blur()};
 /* e.code を使うので、日本語入力がオンのままでも動く */
 addEventListener('keydown',e=>{
-  if(e.target.tagName==='TEXTAREA'){if(e.code==='Escape'){e.target.blur();focusBtn(document.querySelector('[data-f]'))}return}
+  if(/TEXTAREA|INPUT/.test(e.target.tagName)){if(e.target.id==='syPass'&&e.code==='Enter'&&!e.isComposing){e.preventDefault();act('systart')}else if(e.code==='Escape'){e.target.blur();focusBtn(document.querySelector('[data-f]'))}return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code;
   if(c==='Space'||c==='Enter'||DIR[c]||(c==='Tab'&&G.mode==='play'))e.preventDefault();
   document.body.classList.add('kbd');if(stale.has(c))return;
@@ -1749,9 +1799,9 @@ addEventListener('keydown',e=>{
   if(G.mode!=='play'||e.repeat)return;
   if(c==='KeyZ'||c==='Space')goUlt('oni');else if(c==='KeyX')goUlt('fuku');else if(c==='KeyC')goUlt('yarai');else if(c==='Tab')swap(e.shiftKey?-1:1);else if(c==='KeyF')goFull();else if(c==='KeyQ')swap(-1);else if(c==='KeyE')swap(1);else if(c==='KeyB')openShop();else if(c==='KeyP'||c==='Escape')pause();
   else if(/^Digit\d$/.test(c)){const w=belt()[(+c[5]+9)%10];if(w)pickW(w.id)}});
-addEventListener('keyup',e=>{K[e.code]=false;stale.delete(e.code);if(e.target.tagName!=='TEXTAREA')if(e.code==='Space'||e.code==='Enter')e.preventDefault()});
+addEventListener('keyup',e=>{K[e.code]=false;stale.delete(e.code);if(!/TEXTAREA|INPUT/.test(e.target.tagName))if(e.code==='Space'||e.code==='Enter')e.preventDefault()});
 addEventListener('blur',()=>{G.down=false;for(const k in K)K[k]=false;stale.clear()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.mode==='play')pause();autosave()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.mode==='play')pause();autosave();syncRun()}else if(G.mode==='title')syncRun()});
 addEventListener('pagehide',autosave);
 
 /* ----- 大きさ合わせ。縦長の画面では庭も縦長にする ----- */
@@ -1780,7 +1830,7 @@ function start(d){
   // 地の模様（豆と柊）
   {const p=new Pix(64,64);for(const[x,y]of[[10,12],[42,44],[50,10],[14,50]])p.ell(x,y,3.4,2.6,'#c5343c');for(const[x,y]of[[30,28],[60,58]])p.ell(x,y,4.6,2,'#9c1a28').ell(x,y,2,3.4,'#9c1a28');document.body.style.backgroundImage='url('+url(p.canvas(null))+')';document.body.style.backgroundSize='132px';document.body.style.imageRendering='pixelated'}
   {const c=readSave();if(d&&d.w&&(!c||(d.t||0)>(c.t||0))){memSave=JSON.stringify(d);lsSet(KEY,memSave)}if(lsGet('mamemaki-snd')==='0'){Snd.on=false;$('bSnd').textContent='音なし'}}
-  buildSlots();fit();toTitle();fit();recover();requestAnimationFrame(loop);
+  buildSlots();fit();toTitle();fit();recover().then(()=>syncRun());requestAnimationFrame(loop);
   if(document.fonts&&document.fonts.load)document.fonts.load("16px DotGothic16",'鬼は外！内やらい宝ふた壊れた逃げられ鎧が割豆福竹垣こ笠破よみがえっ茶ゆ').then(()=>{txtArt.c={};G.theme=-1;setTheme(G.ti||0);fit()}).catch(()=>{})}
 window.claude?.hot?.snapshot?.(()=>{autosave();return JSON.parse(memSave||JSON.stringify(readSave()||{}))});
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
