@@ -1109,13 +1109,21 @@ async function syncRun(manual){
   if(!sync||inFrame||syBusy||syAsk||(!manual&&(syLater||Date.now()-syT<8000)))return;
   syBusy=true;syT=Date.now();const me=sync,free=()=>G.mode==='title'&&(manual||!$('card').classList.contains('on'));
   try{const q=await fbGet(me.id);if(sync!==me)return;const str=saveStr(),d=parse(str),chg=!!d&&(d.t||0)!==me.t;
+    if(q&&me.pt&&(q.d.t||0)===me.pt){me.ut=q.ut;me.t=me.pt} // 閉じるときに自分が送ったもの
     if(q&&q.ut!==me.ut&&!(d&&(d.t||0)===(q.d.t||0))){
       if(!free()){syNote='ほかの端末で進んだデータがあります。';return}
       if(chg){syAsk=q;syNote='';askSync(d,q.d);return}
       syApply(q);syNote='ほかの端末のデータを読みこみました。'}
-    else{if(d&&(!q||q.ut===me.ut)&&(!q||chg)){const ut=await fbPut(me.id,str,q&&q.ut);if(sync!==me)return;me.ut=ut;me.t=d.t||0}else if(q){me.ut=q.ut;if(d)me.t=d.t||0}
+    else{if(d&&(!q||q.ut===me.ut)&&(!q||chg)){me.pt=d.t||0;syKeep();const ut=await fbPut(me.id,str,q&&q.ut);if(sync!==me)return;me.ut=ut;me.t=d.t||0}else if(q){me.ut=q.ut;if(d)me.t=d.t||0}
       me.ok=Date.now();syKeep();syNote='同期しました。'}}
   catch(e){syNote=syErr(e)}finally{syBusy=false}}
+/* 閉じるとき・画面を離れるとき用。読み出さずに一度だけ送る（keepalive なので、閉じても送り切れる）。
+   事前の問い合わせが要らない commit + text/plain を使う。返事を受け取れないことがあるので、送った t を pt に残す */
+let syPushT=0;
+function syPush(){
+  if(!sync||!sync.ut||inFrame||syBusy||Date.now()-syPushT<2000)return;const me=sync,str=saveStr(),d=parse(str);if(!d||(d.t||0)===me.t)return;
+  syPushT=Date.now();me.pt=d.t||0;syKeep();
+  const root=FB.slice(0,-7);try{fetch(root+':commit?key='+FBKEY,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({writes:[{update:{name:root.split('/v1/')[1]+'/saves/'+me.id,fields:{data:{stringValue:str}}},currentDocument:{updateTime:me.ut}}]})}).then(async q=>{if(!q.ok||sync!==me)return;me.ut=(await q.json()).writeResults[0].updateTime;me.t=d.t||0;me.ok=Date.now();syKeep()}).catch(()=>{})}catch(e){}}
 function askSync(a,b){card('<h2>どちらで続けますか？</h2><p>この端末と、ほかの端末の両方にデータがあります。えらばなかったほうは「前のデータにもどす」で一度だけもどせます。</p><dl class="keys"><dt>この端末</dt><dd id="syA"></dd><dt>ほかの端末</dt><dd id="syB"></dd></dl><div class="row"><button class="px" data-a="syup">この端末</button><button class="px" data-a="sydown">ほかの端末</button><button class="px go" data-a="sylater" data-f>あとで</button></div>');$('syA').textContent=sySum(a);$('syB').textContent=sySum(b)}
 function syncCard(msg){const ok=sync&&sync.ok?new Date(sync.ok):null;
   card('<h2>端末どうしで同期</h2><p id="syMsg" role="status"></p>'+(inFrame?'<p>公開ページでは同期できません。ダウンロードしたゲームで使ってください。</p>':!(window.crypto&&crypto.subtle)?'<p>このブラウザでは同期できません。</p>':sync?'<p>同じパスコードを入れた端末で、続きから遊べます。パスコードは人に教えないでください。</p><p>パスコード　<b id="syP" style="-webkit-user-select:text;user-select:text"></b></p>':'<p>パスコードを決めて入れてください（8文字以上）。別の端末では同じパスコードを入れます。ほかで使っているパスワードは使わないでください。</p><input type="text" id="syPass" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="パスコード" placeholder="パスコード">')+'<div class="row">'+(inFrame||!(window.crypto&&crypto.subtle)?'':sync?'<button class="px" data-a="synow">今すぐ同期</button><button class="px" data-a="syoff">同期をやめる</button>':'<button class="px" data-a="symake">おまかせで作る</button><button class="px" data-a="systart">同期をはじめる</button>')+'<button class="px go" data-a="home" data-f>とじる</button></div>');
@@ -1801,8 +1809,8 @@ addEventListener('keydown',e=>{
   else if(/^Digit\d$/.test(c)){const w=belt()[(+c[5]+9)%10];if(w)pickW(w.id)}});
 addEventListener('keyup',e=>{K[e.code]=false;stale.delete(e.code);if(!/TEXTAREA|INPUT/.test(e.target.tagName))if(e.code==='Space'||e.code==='Enter')e.preventDefault()});
 addEventListener('blur',()=>{G.down=false;for(const k in K)K[k]=false;stale.clear()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.mode==='play')pause();autosave();syncRun()}else if(G.mode==='title')syncRun()});
-addEventListener('pagehide',autosave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.mode==='play')pause();autosave();syPush()}else if(G.mode==='title')syncRun()});
+addEventListener('pagehide',()=>{autosave();syPush()});
 
 /* ----- 大きさ合わせ。縦長の画面では庭も縦長にする ----- */
 function fit(){
