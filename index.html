@@ -1383,6 +1383,13 @@ function keyAim(){
   else{G.lock=null;const a=dx<0?0:base;G.aim.x=h.x+Math.cos(a)*170;G.aim.y=h.y+Math.sin(a)*170}
   G.showAim=true;return true}
 
+/* 撃つボタンを押しているか（矢印なら、ねらいも合わせる） */
+const trig=()=>keyAim()||held('Enter')||held('NumpadEnter')||held('KeyJ')||G.down;
+/* Tab（Q・E）を押し続けると、武器を次々に持ちかえる。SWAP は［続きはじめるまで, 次の武器まで］の秒数 */
+const SWAP=[.3,.12];let swapK=null,swapT=0;
+const swapDir=c=>c==='KeyQ'||(c==='Tab'&&(K.ShiftLeft||K.ShiftRight))?-1:1;
+function stepSwap(dt){if(!swapK)return;if(!K[swapK]){swapK=null;return}if((swapT-=dt)<=0){swapT=Math.max(0,swapT+SWAP[1]);swap(swapDir(swapK),true)}}
+
 /* ----- 1コマ進める ----- */
 function step(dt){
   G.t+=dt;const play=G.mode==='play',bn=bean();
@@ -1396,7 +1403,8 @@ function step(dt){
   else if(G.mode==='title'){if(G.en.length<5&&R()<dt*.9)spawn(['kid','red','yel','blu','grn'][Math.floor(R()*5)]);
     const e=G.en.filter(e=>e.x<W-10).sort((a,b)=>a.x-b.x)[0];if(e&&e.x<W*.6){const t=G.aim;t.x+=(e.x-6-t.x)*.15;t.y+=(ey(e)-t.y)*.15;if(hypot(t.x-e.x,t.y-ey(e))<14)fire('hand')}}
   moveHero(dt);
-  if(play&&(keyAim()||held('Enter')||held('NumpadEnter')||held('KeyJ')||G.down))fire(G.cur);else G.spin=Math.max(0,G.spin-dt*.8);
+  if(play)stepSwap(dt);
+  if(play&&trig())fire(G.cur);else G.spin=Math.max(0,G.spin-dt*.8);
   // 必殺
   if(G.ultT>0){G.ultT-=dt;G.shake=Math.max(G.shake,2);
     for(let i=0;i<5+Math.min(15,ultLv())/2;i++)addBul({x:40+R()*W,y:-6,vx:60+R()*60,vy:260+R()*120,dmg:0,k:'bean',ghost:1,life:1});
@@ -1637,7 +1645,7 @@ const stale=new Set();let menuT=0;
 const layer=()=>['shop','card','title'].map($).find(e=>e.classList.contains('on'))||null;
 const btns=r=>[...r.querySelectorAll('button:not([hidden]):not(:disabled):not(.bx)')];
 function focusBtn(b){if(!b)return;b.focus({preventScroll:true});const c=b.closest('.it');if(c)c.scrollIntoView({block:'nearest'})}
-function menuOpen(){for(const k in K)if(K[k])stale.add(k);menuT=performance.now();G.lock=null;const L=layer();if(!L)return;
+function menuOpen(){for(const k in K)if(K[k])stale.add(k);menuT=performance.now();G.lock=swapK=null;const L=layer();if(!L)return;
   if(L.id==='shop'){const l=btns($('list'));focusBtn(l.find(b=>/^buy/.test(b.dataset.a||'')&&!b.hasAttribute('aria-disabled'))||l[0])}else focusBtn(L.querySelector('[data-f]')||btns(L)[0])}
 function menuMove(L,dx,dy){
   const cur=document.activeElement,near=(list)=>{const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
@@ -1762,16 +1770,19 @@ function act(a,id){
 function newGame(){G.inf=null;keepOld();S=fresh();G.cur='hand';G.ult=0;G.pets=[];buildSlots();startWave(1)}
 function toTitle(){endInf();autosave();clearField();closeAll();G.mode='title';setTheme(0);const has=load();$('bExp').hidden=!has;{const r=S.inf||{};$('rec').hidden=!(has&&r.t);$('rec').textContent='無限まめまきの記録　'+mmss(r.t||0)+'　Lv'+(r.L||0)+'　'+(r.k||0)+'体'}$('bCont').hidden=!has;$('bCont').textContent='第'+S.wave+'波から';$('bNew').textContent=has?'はじめから':'はじめる';$('bNew').className=has?'px':'px go';$('title').classList.add('on');pose();refresh();buildSlots();menuOpen();syncRun()}
 function pose(){for(const[id,x,y]of[['grn',.7,0],['red',.6,.5],['blu',.84,.6],['kid',.47,.85],['yel',.93,1]]){const e=spawn(id,W*x,GY+26+y*(H*.77-GY-26));e.an=R()*4}G.aim={x:W*.55,y:H*.72}}
-function pause(){if(G.mode!=='play')return;G.mode='pause';G.down=false;card('<h2>ひと休み</h2><dl class="keys kb-keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>カーソルを動かしてねらう</dd><dt><kbd>Enter</kbd><kbd>J</kbd></dt><dd>カーソルの場所へ豆まき</dd><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>その方向へ豆まき</dd><dt><kbd>←</kbd></dt><dd>竹垣に一番近い鬼をねらう</dd><dt><kbd>Tab</kbd><kbd>Q</kbd><kbd>E</kbd><kbd>1</kbd>〜<kbd>0</kbd></dt><dd>武器の持ちかえ（<kbd>Shift</kbd>+<kbd>Tab</kbd>で逆順）</dd><dt><kbd>Z</kbd></dt><dd>必殺「鬼は外」　豆の雨で鬼をけずる</dd><dt><kbd>X</kbd></dt><dd>必殺「福は内」　福と竹垣を直し、福豆をふらせる</dd><dt><kbd>C</kbd></dt><dd>必殺「鬼やらい」　鬼を押し返す。大物によく効く</dd><dt><kbd>B</kbd><kbd>M</kbd><kbd>P</kbd></dt><dd>豆屋・音・休む</dd></dl><p>進みぐあいは自動で保存されます</p><div class="row"><button class="px go" data-a="resume">つづける</button><button class="px" data-a="shop2">豆屋</button><button class="px" data-a="home">タイトルに戻る</button></div>')}
-function swap(d){const own=belt(),i=own.findIndex(w=>w.id===G.cur);pickW(own[(i+d+own.length)%own.length].id)}
-function pickW(id){if(!S.w[id]||!S.belt.includes(id))return;G.cur=id;G.spin=0;const o=slotEls.find(o=>o.id===id);if(o){const s=$('slots');s.scrollTo({left:o.b.offsetLeft-s.offsetLeft-s.clientWidth/2+36,behavior:'smooth'})}}
+function pause(){if(G.mode!=='play')return;G.mode='pause';G.down=false;card('<h2>ひと休み</h2><dl class="keys kb-keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>カーソルを動かしてねらう</dd><dt><kbd>Enter</kbd><kbd>J</kbd></dt><dd>カーソルの場所へ豆まき</dd><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>その方向へ豆まき</dd><dt><kbd>←</kbd></dt><dd>竹垣に一番近い鬼をねらう</dd><dt><kbd>Tab</kbd><kbd>Q</kbd><kbd>E</kbd><kbd>1</kbd>〜<kbd>0</kbd></dt><dd>武器の持ちかえ（<kbd>Shift</kbd>+<kbd>Tab</kbd>で逆順）。<kbd>Tab</kbd>は押しっぱなしで次々に。撃ちながらだと、通った武器も出る</dd><dt><kbd>Z</kbd></dt><dd>必殺「鬼は外」　豆の雨で鬼をけずる</dd><dt><kbd>X</kbd></dt><dd>必殺「福は内」　福と竹垣を直し、福豆をふらせる</dd><dt><kbd>C</kbd></dt><dd>必殺「鬼やらい」　鬼を押し返す。大物によく効く</dd><dt><kbd>B</kbd><kbd>M</kbd><kbd>P</kbd></dt><dd>豆屋・音・休む</dd></dl><p>進みぐあいは自動で保存されます</p><div class="row"><button class="px go" data-a="resume">つづける</button><button class="px" data-a="shop2">豆屋</button><button class="px" data-a="home">タイトルに戻る</button></div>')}
+function swap(d,fast){const own=belt(),i=own.findIndex(w=>w.id===G.cur);if(own.length>1||i<0)pickW(own[(i+d+own.length)%own.length].id,fast)}
+/* 撃つボタンを押しながら持ちかえると、通った武器が必ず一発ずつ出る（装填中や撃ったばかりの武器は出ない） */
+function pickW(id,fast){if(!S.w[id]||!S.belt.includes(id))return;if(G.cur!==id)G.spin=0;G.cur=id;const o=slotEls.find(o=>o.id===id);if(o){const s=$('slots');s.scrollTo({left:o.b.offsetLeft-s.offsetLeft-s.clientWidth/2+36,behavior:fast?'instant':'smooth'})}
+  if(G.mode==='play'&&trig())fire(id)}
 
 /* ----- 入力 ----- */
 function point(e){const r=cv.getBoundingClientRect();G.aim.x=(e.clientX-r.left)/r.width*W;G.aim.y=(e.clientY-r.top)/r.height*H}
 addEventListener('pointerdown',()=>document.body.classList.remove('kbd'));
-cv.addEventListener('pointerdown',e=>{Snd.init();point(e);cv.focus({preventScroll:true});if(e.pointerType==='touch')G.manual=false;G.showAim=true;if(G.mode==='play'&&e.button===0){G.down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}}e.preventDefault()});
-cv.addEventListener('pointermove',e=>{if(G.mode==='play'){G.showAim=true;point(e)}});
-for(const n of['pointerup','pointercancel'])addEventListener(n,()=>G.down=false);
+cv.addEventListener('pointerdown',e=>{Snd.init();point(e);cv.focus({preventScroll:true});if(e.pointerType==='touch')G.manual=false;G.showAim=true;if(G.mode==='play'&&e.button===0){G.down=true;G.downId=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}}e.preventDefault()});
+cv.addEventListener('pointermove',e=>{if(G.mode==='play'&&!(G.down&&e.pointerId!==G.downId)){G.showAim=true;point(e)}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===G.downId)G.down=false});
+$('slots').addEventListener('pointerdown',e=>{const b=e.target.closest('.slot');if(b&&G.down&&G.mode==='play')pickW(b.dataset.w)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{if(G.mode==='play'){e.preventDefault();swap(e.deltaY>0?1:-1)}},{passive:false});
 $('list').addEventListener('pointerdown',e=>{if(tab!=='k'||e.button||e.target.closest('.bx'))return;const b=e.target.closest('[data-drag]');if(!b||(e.pointerType!=='mouse'&&b.dataset.from))return;drag={id:b.dataset.drag,x:e.clientX,y:e.clientY,src:b.querySelector('img').src,g:null}});
@@ -1805,7 +1816,7 @@ addEventListener('keydown',e=>{
   if(c==='KeyM'&&!e.repeat){$('bSnd').click();return}
   const L=layer();if(L){menuKey(L,c,e.repeat);return}
   if(G.mode!=='play'||e.repeat)return;
-  if(c==='KeyZ'||c==='Space')goUlt('oni');else if(c==='KeyX')goUlt('fuku');else if(c==='KeyC')goUlt('yarai');else if(c==='Tab')swap(e.shiftKey?-1:1);else if(c==='KeyF')goFull();else if(c==='KeyQ')swap(-1);else if(c==='KeyE')swap(1);else if(c==='KeyB')openShop();else if(c==='KeyP'||c==='Escape')pause();
+  if(c==='KeyZ'||c==='Space')goUlt('oni');else if(c==='KeyX')goUlt('fuku');else if(c==='KeyC')goUlt('yarai');else if(c==='Tab'||c==='KeyQ'||c==='KeyE'){swapK=c;swapT=SWAP[0];swap(c==='Tab'?e.shiftKey?-1:1:swapDir(c))}else if(c==='KeyF')goFull();else if(c==='KeyB')openShop();else if(c==='KeyP'||c==='Escape')pause();
   else if(/^Digit\d$/.test(c)){const w=belt()[(+c[5]+9)%10];if(w)pickW(w.id)}});
 addEventListener('keyup',e=>{K[e.code]=false;stale.delete(e.code);if(!/TEXTAREA|INPUT/.test(e.target.tagName))if(e.code==='Space'||e.code==='Enter')e.preventDefault()});
 addEventListener('blur',()=>{G.down=false;for(const k in K)K[k]=false;stale.clear()});
