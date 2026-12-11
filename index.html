@@ -1386,7 +1386,7 @@ function keyAim(){
 /* 撃つボタンを押しているか（矢印なら、ねらいも合わせる） */
 const trig=()=>keyAim()||held('Enter')||held('NumpadEnter')||held('KeyJ')||G.down;
 /* Tab（Q・E）を押し続けると、武器を次々に持ちかえる。SWAP は［続きはじめるまで, 次の武器まで］の秒数 */
-const SWAP=[.3,.12];let swapK=null,swapT=0;
+const SWAP=[.2,.06];let swapK=null,swapT=0;
 const swapDir=c=>c==='KeyQ'||(c==='Tab'&&(K.ShiftLeft||K.ShiftRight))?-1:1;
 function stepSwap(dt){if(!swapK)return;if(!K[swapK]){swapK=null;return}if((swapT-=dt)<=0){swapT=Math.max(0,swapT+SWAP[1]);swap(swapDir(swapK),true)}}
 
