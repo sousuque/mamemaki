@@ -1044,7 +1044,7 @@ const grow=(id,l=lv(id))=>GROW[id].f(l-1),up=(id,k,z)=>GROW[id]&&GROW[id].k===k?
 function growInfo(w){const o=GROW[w.id];if(!o)return'';const q=S.w[w.id],show=l=>o.k==='blast'?blastOf(w.id,l)*2:(o.f(l-1)+(/pierce|bounce/.test(o.k)&&l>=10?1:0)+(w.id==='shot'?3*((l>=15)+(l>=30)):0))*(o.m||1),
   tx=l=>show(l).toFixed(o.k==='blast'?0:o.d||0),a=tx(q),b=q<maxLv(w.id)?tx(q+1):a,hp=l=>holePow(l).toFixed(2);return'<span class="gr">'+o.n+' '+a+(a!==b?' → '+b:'')+(o.u||'')+'</span>'+(w.id==='hole'?'<span class="gr">爆発力 '+hp(q)+(q<maxLv(w.id)?' → '+hp(q+1):'')+'倍</span>':'')}
 // 装填の短さ。CIBSとト豆ホークは装填が長いので、Lvでより大きく縮む
-const FASTRE={cibs:1,hawk:1},reMul=id=>(FASTRE[id]?Math.max(.2,Math.pow(.9,lv(id)-1)):Math.max(.36,Math.pow(.93,lv(id)-1)))*(id!=='hand'&&lv(id)>=20?.8:1),
+const FASTRE={cibs:1,hawk:1},reMul=id=>(FASTRE[id]?Math.max(.12,Math.pow(.88,lv(id)-1)):Math.max(.36,Math.pow(.93,lv(id)-1)))*(id!=='hand'&&lv(id)>=20?.8:1),
   lvMul=id=>{const w=WP[id],l=lv(id);if(id==='hand')return Math.pow(1.16,Math.min(l,15)-1)*Math.pow(1.37,clamp(l-15,0,15))*Math.pow(1.2,Math.max(0,l-30));return(1+.3*(Math.min(l,15)-1))*Math.pow(1.12,Math.max(0,l-15))*(l>=30&&!BULLET[w.type]?1.5:1)*(l>=40?2:1)*(l>=5&&!w.mag&&!w.blast?1.2:1)*(l>=10&&!w.blast&&!BULLET[w.type]?1.2:1)*(l>=15&&!BULLET[w.type]?1.5:1)*(w.type==='roll'?1+.06*(Math.min(l,15)-1):1)},
   magOf=id=>Math.round(WP[id].mag*(lv(id)>=20?2:lv(id)>=5?1.5:1)),
   blastOf=(id,l=lv(id))=>(WP[id].blast||0)*(l>=5?1.15:1)*(l>=10?1.15:1)*(GROW[id]&&GROW[id].k==='blast'?grow(id,l):1),
