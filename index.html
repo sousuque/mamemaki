@@ -116,6 +116,9 @@ h1{margin:0;font-weight:400;font-size:clamp(40px,10.5vmin,84px);line-height:1.05
 .sw[aria-pressed=true]{background:var(--bean);box-shadow:0 0 0 3px var(--ink),inset 0 -4px 0 #c98a1c}
 .sw[aria-pressed=true] i{background:var(--red)}
 #card .swn{font-size:15px;margin-top:-6px;opacity:.9}
+.swl{display:flex;align-items:center;gap:10px;font-size:17px}.swl.off{opacity:.55}
+.swl .px{min-width:48px;min-height:44px;padding:0;font-size:24px;line-height:1}
+.swl b{font-weight:400;font-size:21px;min-width:5.6em;text-align:center}
 #card input[type=text]{width:min(100%,20em);font:inherit;font-size:18px;padding:10px;border:0;box-shadow:0 0 0 3px var(--ink);background:var(--paper);color:var(--ink);-webkit-user-select:text;user-select:text}
 #card textarea{width:min(100%,30em);font:inherit;font-size:16px;padding:8px;border:0;box-shadow:0 0 0 3px var(--ink);background:var(--paper);color:var(--ink);resize:none;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
 #title .row .px{padding-inline:16px}
@@ -1187,21 +1190,30 @@ function startWave(n){S.wave=n;S.best=Math.max(S.best,n);clearField();setTheme(s
    波の区切りなしに鬼が出続ける。出る間隔は、ふだんの同じ強さの波の半分以下。
    Lv は時間と退治した数で上がる。5Lvごとに大物が出て、舞台が移る */
 const wv=()=>G.inf?G.inf.L:S.wave,INFCAP=60;
-/* スーパー豆まき … 序盤〜中盤は鬼が3倍出て、Lvの上がり方も倍になる（Lv20まで全開、Lv40でふだんにもどる）。
-   スイッチは端末ごとの好みとして mamemaki-super に置く（S には入れない） */
-const superOn=()=>lsGet('mamemaki-super')==='1',supK=()=>G.inf&&G.inf.x?clamp((40-G.inf.L)/20,0,1):0;
-function infCard(){const on=superOn();card('<h2>無限まめまき</h2><p>どこまで耐えられるか。豆武器も守りも今のまま。</p><button class="px sw" data-a="infsw" aria-pressed="'+on+'"><span>スーパー豆まきモード</span><i>'+(on?'ON':'OFF')+'</i></button><p class="swn">Lv40までは鬼がどっと押しよせ、Lvがぐんぐん上がる</p><div class="row"><button class="px go" data-a="inf" data-f>はじめる</button><button class="px" data-a="home">もどる</button></div>')}
+/* スーパー豆まき … 選んだLvに着くまで、鬼が3倍出て、Lvの上がり方も倍になる。着いたらふだんにもどる。
+   スイッチは mamemaki-super、続くLvは mamemaki-super-lv（0は「ずっと」）。どちらも端末ごとの好みで、S には入れない */
+const SUPLV=[10,20,30,40,50,60,70,80,90,100,150,200,0],
+  superOn=()=>lsGet('mamemaki-super')==='1',supLv=()=>{const t=lsGet('mamemaki-super-lv'),v=+t;return t!==null&&SUPLV.includes(v)?v:40},
+  supK=()=>G.inf&&G.inf.x&&G.inf.L<G.inf.x?1:0,supTxt=x=>x&&x<1e9?'Lv'+x+'まで':'ずっと';
+function infCard(){card('<h2>無限まめまき</h2><p>どこまで耐えられるか。豆武器も守りも今のまま。</p><button class="px sw" data-a="infsw" aria-pressed="false"><span>スーパー豆まきモード</span><i>OFF</i></button>'+
+  '<div class="swl"><span>続くのは</span><button class="px" data-a="inflv" data-id="-1" aria-label="短くする">－</button><b></b><button class="px" data-a="inflv" data-id="1" aria-label="長くする">＋</button></div><p class="swn"></p>'+
+  '<div class="row"><button class="px go" data-a="inf" data-f>はじめる</button><button class="px" data-a="home">もどる</button></div>');infUI()}
+function infUI(){const c=$('card'),b=c.querySelector('.sw');if(!b)return;const on=superOn(),v=supLv(),i=SUPLV.indexOf(v),[mn,mx]=c.querySelectorAll('.swl .px');
+  b.setAttribute('aria-pressed',on);b.querySelector('i').textContent=on?'ON':'OFF';c.querySelector('.swl').classList.toggle('off',!on);c.querySelector('.swl b').textContent=supTxt(v);
+  mn.setAttribute('aria-disabled',i===0);mx.setAttribute('aria-disabled',i===SUPLV.length-1);
+  c.querySelector('.swn').textContent=(on?'':'ONにすると、')+(v?'Lv'+v+'までは':'ずっと')+'鬼がどっと押しよせ、Lvがぐんぐん上がる'}
 const infGap=L=>Math.max(.42,2.1-.1*L)*.45,mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function startInf(){
-  const hp0=S.hp>0?S.hp:maxHp();clearField();G.inf={L:1,t:0,p:0,k:S.kills,k0:S.kills,p0:S.pts,gap:.4,gold:18,hp0,fix:0,best:{...S.inf},x:superOn()};
-  S.hp=maxHp();G.ult=0;G.wt=0;G.endT=0;G.q=[];G.pets=[];G.daruma=darN(sl('daruma'));setTheme(0);syncFences(true);G.mode='play';closeAll();buildSlots();save();refresh();banner(G.inf.x?'スーパー豆まき<br><small>鬼がどっと押しよせる！</small>':'無限まめまき<br><small>どこまで耐えられるか</small>');G.say=1.6}
+  const hp0=S.hp>0?S.hp:maxHp();clearField();G.inf={L:1,t:0,p:0,k:S.kills,k0:S.kills,p0:S.pts,gap:.4,gold:18,hp0,fix:0,best:{...S.inf},x:superOn()?supLv()||Infinity:0};
+  S.hp=maxHp();G.ult=0;G.wt=0;G.endT=0;G.q=[];G.pets=[];G.daruma=darN(sl('daruma'));setTheme(0);syncFences(true);G.mode='play';closeAll();buildSlots();save();refresh();banner(G.inf.x?'スーパー豆まき<br><small>'+supTxt(G.inf.x)+'、鬼がどっと押しよせる！</small>':'無限まめまき<br><small>どこまで耐えられるか</small>');G.say=1.6}
 function recInf(){const I=G.inf,b=S.inf||{};S.inf={t:Math.max(b.t||0,Math.floor(I.t)),L:Math.max(b.L||0,I.L),k:Math.max(b.k||0,S.kills-I.k0)}}
 function endInf(){if(!G.inf)return;recInf();S.hp=Math.min(G.inf.hp0,maxHp());G.inf=null}
 function stepInf(dt){
   const I=G.inf,sk=supK();I.t+=dt;I.p+=(dt/13+(S.kills-I.k)*.018)*(1+sk);I.k=S.kills;
-  if(I.p>=1){I.p=Math.min(I.p-1,.9);I.L++;
-    if(I.L%5===0){if(G.en.filter(e=>e.d.boss).length<2)for(const id of BOSS[(I.L/5-1)%BOSS.length])spawn(id);banner('Lv'+I.L+'<br><small>大物の気配…！</small>')}
-    else if(I.L%5===1){setTheme(Math.floor((I.L-1)/5)%THEMES.length);if(I.L%10===1)syncFences(true);banner('Lv'+I.L+'<br><small>'+THEMES[G.ti].name+'</small>')}}
+  if(I.p>=1){I.p=Math.min(I.p-1,.9);I.L++;const fin=I.L===I.x?'<br>スーパー豆まきはここまで':'';
+    if(I.L%5===0){if(G.en.filter(e=>e.d.boss).length<2)for(const id of BOSS[(I.L/5-1)%BOSS.length])spawn(id);banner('Lv'+I.L+'<br><small>大物の気配…！'+fin+'</small>')}
+    else if(I.L%5===1){setTheme(Math.floor((I.L-1)/5)%THEMES.length);if(I.L%10===1)syncFences(true);banner('Lv'+I.L+'<br><small>'+THEMES[G.ti].name+fin+'</small>')}
+    else if(fin)banner('Lv'+I.L+'<br><small>'+fin.slice(4)+'</small>')}
   if((I.gold-=dt)<=0){I.gold=20+R()*15;spawn('gld')}
   if((I.gap-=dt)<=0&&G.en.length<INFCAP){
     const ids=Object.keys(ONI).filter(k=>ONI[k].cost&&ONI[k].from<=I.L);let id=ids[Math.floor(R()*ids.length)];if(R()<.35)id=ids[ids.length-1-Math.floor(R()*Math.min(2,ids.length))];
@@ -1210,7 +1222,7 @@ function stepInf(dt){
 }
 function infOver(){
   const I=G.inf,b=I.best,nw=Math.floor(I.t)>(b.t||0),k=S.kills-I.k0,p=S.pts-I.p0;endInf();save();
-  card('<h2>'+(nw?'新記録！':'福が逃げた…')+'</h2><dl class="keys"><dt>耐えた時間</dt><dd>'+mmss(I.t)+'</dd><dt>たどりついたLv</dt><dd>'+I.L+'</dd><dt>退治した鬼</dt><dd>'+k+'体</dd><dt>手に入れた福豆</dt><dd>'+Math.max(0,p)+'粒</dd><dt>これまでの最高</dt><dd>'+mmss(S.inf.t)+'（Lv'+S.inf.L+'）</dd>'+(I.x?'<dt>モード</dt><dd>スーパー豆まき</dd>':'')+'</dl><div class="row"><button class="px go" data-a="inf">もう一度</button><button class="px" data-a="infshop">豆屋へ</button><button class="px" data-a="home">タイトルに戻る</button></div>');refresh()}
+  card('<h2>'+(nw?'新記録！':'福が逃げた…')+'</h2><dl class="keys"><dt>耐えた時間</dt><dd>'+mmss(I.t)+'</dd><dt>たどりついたLv</dt><dd>'+I.L+'</dd><dt>退治した鬼</dt><dd>'+k+'体</dd><dt>手に入れた福豆</dt><dd>'+Math.max(0,p)+'粒</dd><dt>これまでの最高</dt><dd>'+mmss(S.inf.t)+'（Lv'+S.inf.L+'）</dd>'+(I.x?'<dt>モード</dt><dd>スーパー豆まき（'+supTxt(I.x)+'）</dd>':'')+'</dl><div class="row"><button class="px go" data-a="inf">もう一度</button><button class="px" data-a="infshop">豆屋へ</button><button class="px" data-a="home">タイトルに戻る</button></div>');refresh()}
 function clearField(){G.en=[];G.pop=[];G.bul=[];G.eb=[];G.zone=[];G.dead=[];G.sats=[];for(const k of['fences','fires','mines','vines','drops','meteors','drones','tanks','holes','lines','cibs','hawks','smokes'])G[k]=[];G.mega=G.fuku=G.yarai=null;G.ultT=0;G.combo=0;G.down=false;for(const k in G.st){const s=G.st[k];s.cd=s.rl=0;s.ammo=magOf(k)}}
 
 /* ----- 敵の位置 ----- */
@@ -1796,7 +1808,8 @@ function act(a,id){
   else if(a==='upb'&&hasBeans()>=BEANS.length&&nijiLv()<NIJIMAX&&pay(nijiCost())){S.bl.niji=nijiLv()+1;$('shopMsg').textContent=BP.niji.name+'がLv'+nijiLv()+'になった！'}
   else if(a==='sup'&&pay(supCost(SP[id]))){if(id==='fix'){if(G.inf)G.inf.fix++;S.hp=Math.min(maxHp(),S.hp+fixHp());for(const v of G.fences)v.hp=v.max}else{S.sup[id]=(S.sup[id]||0)+1;if(id==='wall')S.hp+=30;if(back==='play'&&(id==='wall'||id==='fence'))syncFences()}$('shopMsg').textContent=PET[id]&&sl(id)===1?SP[id].name+'が仲間になった！':id==='fix'?'トントン、直しておいたよ':SP[id].name+'がLv'+sl(id)+'になった！'}
   else if(a==='inf'){startInf();return}
-  else if(a==='infsw'){const v=!superOn(),b=$('card').querySelector('[data-a="infsw"]');lsSet('mamemaki-super',v?'1':'0');if(b){b.setAttribute('aria-pressed',v);b.querySelector('i').textContent=v?'ON':'OFF'}Snd.play(v?'buy':'tink');return}
+  else if(a==='infsw'){const v=!superOn();lsSet('mamemaki-super',v?'1':'0');infUI();Snd.play(v?'buy':'tink');return}
+  else if(a==='inflv'){const v=SUPLV[SUPLV.indexOf(supLv())+(+id)];if(v===undefined){Snd.play('no');return}lsSet('mamemaki-super-lv',String(v));lsSet('mamemaki-super','1');infUI();Snd.play('throw');return}
   else if(a==='infshop'){openShop('次はもっと耐えよう','inf');return}
   else if(a==='retry'){S.hp=maxHp();startWave(S.wave);return}
   else if(a==='shop'){if(S.hp<=0)S.hp=maxHp();openShop();return}
