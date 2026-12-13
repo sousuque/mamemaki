@@ -962,7 +962,7 @@ const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
 const WP=Object.fromEntries(WEAPONS.map(w=>[w.id,w])),BP=Object.fromEntries(BEANS.map(b=>[b.id,b])),SP=Object.fromEntries(SUPPORTS.map(s=>[s.id,s]));
 const R=Math.random,TAU=Math.PI*2,hypot=Math.hypot,clamp=(v,a,b)=>v<a?a:v>b?b:v,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KEY='mamemaki-save-1';
-const fresh=()=>({pts:0,wave:1,best:0,kills:0,w:{hand:1},b:['soy'],bean:'soy',sup:{},bl:{},sets:[],sort:'',hp:100,cur:'hand',belt:['hand'],t:0,ver:0,inf:{},away:{}});
+const fresh=()=>({pts:0,wave:1,best:0,kills:0,w:{hand:1},b:['soy'],bean:'soy',sup:{},bl:{},sets:[],sort:'',hp:100,cur:'hand',belt:['hand'],t:0,ver:0,inf:{},infS:{},away:{}});
 const SETS=5,BELT=10,belt=()=>S.belt.filter(k=>WP[k]&&S.w[k]).slice(0,BELT).map(k=>WP[k]),
   beltIds=()=>belt().map(w=>w.id),setBelt=ids=>{S.belt=[...ids,...S.belt.filter(k=>!WP[k])];if(!ids.includes(G.cur))G.cur=ids[ids.length-1]},
   store=()=>WEAPONS.filter(w=>S.w[w.id]&&!S.belt.includes(w.id));
@@ -1075,7 +1075,8 @@ function tidy(d){
   o.w=pick(d.w,k=>WP[k]?maxLv(k):99);o.w.hand=o.w.hand||1;o.sup=pick(d.sup,k=>SP[k]&&SP[k].max||99);
   o.b=arr(d.b);if(!o.b.includes('soy'))o.b.unshift('soy');o.bean=o.b.includes(d.bean)&&BP[d.bean]?d.bean:'soy';
   o.belt=arr(d.belt).filter(k=>o.w[k]);if(!o.belt.some(k=>WP[k]))o.belt=WEAPONS.filter(w=>o.w[w.id]).slice(-BELT).map(w=>w.id);
-  const i=d.inf&&typeof d.inf==='object'?d.inf:{};o.inf={t:num(i.t,0,1e7,0),L:num(i.L,0,1e5,0),k:num(i.k,0,1e9,0)};
+  // 無限まめまきの記録（inf はふだん、infS はスーパー豆まき）
+  const rec=v=>{const i=v&&typeof v==='object'?v:{};return{t:num(i.t,0,1e7,0),L:num(i.L,0,1e5,0),k:num(i.k,0,1e9,0)}};o.inf=rec(d.inf);o.infS=rec(d.infS);
   // 前のバージョンでは並び順が値段の順だったので、それに合わせる
   if(!(d.ver>=3))o.belt.sort((a,b)=>(WP[a]?WP[a].price:0)-(WP[b]?WP[b].price:0));
   o.away=pick(d.away,()=>1);o.bl=pick(d.bl,()=>NIJIMAX);o.sort=d.sort==='eq'?'eq':'';o.sets=Array.from({length:SETS},(_,i)=>arr((Array.isArray(d.sets)?d.sets:[])[i]).filter(k=>/^\w+$/.test(k)).slice(0,BELT));
@@ -1181,7 +1182,7 @@ const hpMul=n=>n<=20?1+.13*(n-1)+.017*(n-1)**2:lateHp(n)*9.6*(G.inf?(1+.16*(n-20
   bossK=(d,n)=>G.inf?(n>50?Math.pow(6,Math.floor((n-1)/50)):1):n<=20?1:clamp(400+(n-20)*90,400,4500)*hpMul(n)*Math.pow(lateHp(n),-.5)*(bossOf(Math.max(5,Math.floor(n/5)*5)).length>1?.58:1)*(n===LAST?1.25:1)/d.hp;
 function spawn(id,x,y){const d=ONI[id],a=oniArt(id),n=wv(),k=G.mode==='title'?1:d.boss?bossK(d,n):hpMul(n)*(G.inf&&n>50?Math.pow(1.06,n-50):1);
   const top=GY+30,bot=H-8;
-  const e={id,d,a,x:x??W+a.w*.4,y:y??(d.boss?H*.62+(d.oy??20):top+R()*(bot-top)),hp:d.hp*k,max:d.hp*k,lid:(d.lid||0)*k,spd:d.spd*(.9+R()*.2)*(d.boss?1:(Math.min(G.inf?2.6:1.9,1+.015*(n-1))+.006*late(n,45)))*clamp(W/360,.62,2.1),an:R()*4,at:1,sk:3,sm:5,slow:0,burn:0,fl:0,kb:0,bt:0,out:false};
+  const e={id,d,a,x:x??W+a.w*.4,y:y??(d.boss?H*.62+(d.oy??20):top+R()*(bot-top)),hp:d.hp*k,max:d.hp*k,lid:(d.lid||0)*k,spd:d.spd*(.9+R()*.2)*(d.boss?1:(Math.min(G.inf?2.6:1.9,1+.015*(n-1))+.006*late(n,45)))*clamp(W/360,.62,2.1)*(G.inf&&!d.thief&&rushK()?1.6:1),an:R()*4,at:1,sk:3,sm:5,slow:0,burn:0,fl:0,kb:0,bt:0,out:false};
   e.y=Math.min(e.y,H-6);G.en.push(e);return e}
 function setTheme(i){const k=i+'/'+W+'x'+H;if(G.theme!==k){G.theme=k;G.ti=i;G.bg=drawBG(i)}}
 function startWave(n){S.wave=n;S.best=Math.max(S.best,n);clearField();setTheme(stageOf(n));G.q=genWave(n);G.wt=0;G.endT=0;G.daruma=darN(sl('daruma'));syncFences(true);G.mode='play';closeAll();save();lsSet(BAK,memSave);refresh();
@@ -1191,26 +1192,29 @@ function startWave(n){S.wave=n;S.best=Math.max(S.best,n);clearField();setTheme(s
    Lv は時間と退治した数で上がる。5Lvごとに大物が出て、舞台が移る */
 const wv=()=>G.inf?G.inf.L:S.wave,INFCAP=60;
 /* スーパー豆まき … 選んだLvに着くまで、鬼が3倍出て、Lvの上がり方も倍になる。着いたらふだんにもどる。
+   さらにLv50（RUSH）までは、鬼が5倍出て、足も1.6倍速い（金鬼はのぞく）。
    スイッチは mamemaki-super、続くLvは mamemaki-super-lv（0は「ずっと」）。どちらも端末ごとの好みで、S には入れない */
 const SUPLV=[10,20,30,40,50,60,70,80,90,100,150,200,0],
   superOn=()=>lsGet('mamemaki-super')==='1',supLv=()=>{const t=lsGet('mamemaki-super-lv'),v=+t;return t!==null&&SUPLV.includes(v)?v:40},
-  supK=()=>G.inf&&G.inf.x&&G.inf.L<G.inf.x?1:0,supTxt=x=>x&&x<1e9?'Lv'+x+'まで':'ずっと';
+  supK=()=>G.inf&&G.inf.x&&G.inf.L<G.inf.x?1:0,RUSH=50,rushK=()=>supK()&&G.inf.L<RUSH?1:0,supTxt=x=>x&&x<1e9?'Lv'+x+'まで':'ずっと';
 function infCard(){card('<h2>無限まめまき</h2><p>どこまで耐えられるか。豆武器も守りも今のまま。</p><button class="px sw" data-a="infsw" aria-pressed="false"><span>スーパー豆まきモード</span><i>OFF</i></button>'+
-  '<div class="swl"><span>続くのは</span><button class="px" data-a="inflv" data-id="-1" aria-label="短くする">－</button><b></b><button class="px" data-a="inflv" data-id="1" aria-label="長くする">＋</button></div><p class="swn"></p>'+
+  '<div class="swl"><span>続くのは</span><button class="px" data-a="inflv" data-id="-1" aria-label="短くする">－</button><b></b><button class="px" data-a="inflv" data-id="1" aria-label="長くする">＋</button></div><p class="swn"></p><p class="swn swr"></p>'+
   '<div class="row"><button class="px go" data-a="inf" data-f>はじめる</button><button class="px" data-a="home">もどる</button></div>');infUI()}
 function infUI(){const c=$('card'),b=c.querySelector('.sw');if(!b)return;const on=superOn(),v=supLv(),i=SUPLV.indexOf(v),[mn,mx]=c.querySelectorAll('.swl .px');
   b.setAttribute('aria-pressed',on);b.querySelector('i').textContent=on?'ON':'OFF';c.querySelector('.swl').classList.toggle('off',!on);c.querySelector('.swl b').textContent=supTxt(v);
   mn.setAttribute('aria-disabled',i===0);mx.setAttribute('aria-disabled',i===SUPLV.length-1);
-  c.querySelector('.swn').textContent=(on?'':'ONにすると、')+(v?'Lv'+v+'までは':'ずっと')+'鬼がどっと押しよせ、Lvがぐんぐん上がる'}
+  c.querySelector('.swn').textContent=(on?'':'ONにすると、')+(v&&v<=RUSH?'Lv'+v+'までは鬼が速く、どっと押しよせて、Lvがぐんぐん上がる':(v?'Lv'+v+'までは':'ずっと')+'鬼がどっと押しよせて、Lvがぐんぐん上がる。Lv'+RUSH+'までは鬼も速い');
+  const r=S[recK(on)]||{};c.querySelector('.swr').textContent=(on?'スーパー豆まき':'ふだん')+'の最高記録　'+(r.t?mmss(r.t)+'　Lv'+r.L:'まだなし')}
 const infGap=L=>Math.max(.42,2.1-.1*L)*.45,mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function startInf(){
-  const hp0=S.hp>0?S.hp:maxHp();clearField();G.inf={L:1,t:0,p:0,k:S.kills,k0:S.kills,p0:S.pts,gap:.4,gold:18,hp0,fix:0,best:{...S.inf},x:superOn()?supLv()||Infinity:0};
+  const hp0=S.hp>0?S.hp:maxHp();clearField();G.inf={L:1,t:0,p:0,k:S.kills,k0:S.kills,p0:S.pts,gap:.4,gold:18,hp0,fix:0,x:superOn()?supLv()||Infinity:0};G.inf.best={...S[recK(G.inf.x)]};
   S.hp=maxHp();G.ult=0;G.wt=0;G.endT=0;G.q=[];G.pets=[];G.daruma=darN(sl('daruma'));setTheme(0);syncFences(true);G.mode='play';closeAll();buildSlots();save();refresh();banner(G.inf.x?'スーパー豆まき<br><small>'+supTxt(G.inf.x)+'、鬼がどっと押しよせる！</small>':'無限まめまき<br><small>どこまで耐えられるか</small>');G.say=1.6}
-function recInf(){const I=G.inf,b=S.inf||{};S.inf={t:Math.max(b.t||0,Math.floor(I.t)),L:Math.max(b.L||0,I.L),k:Math.max(b.k||0,S.kills-I.k0)}}
+const recK=x=>x?'infS':'inf';
+function recInf(){const I=G.inf,q=recK(I.x),b=S[q]||{};S[q]={t:Math.max(b.t||0,Math.floor(I.t)),L:Math.max(b.L||0,I.L),k:Math.max(b.k||0,S.kills-I.k0)}}
 function endInf(){if(!G.inf)return;recInf();S.hp=Math.min(G.inf.hp0,maxHp());G.inf=null}
 function stepInf(dt){
   const I=G.inf,sk=supK();I.t+=dt;I.p+=(dt/13+(S.kills-I.k)*.018)*(1+sk);I.k=S.kills;
-  if(I.p>=1){I.p=Math.min(I.p-1,.9);I.L++;const fin=I.L===I.x?'<br>スーパー豆まきはここまで':'';
+  if(I.p>=1){I.p=Math.min(I.p-1,.9);I.L++;const fin=I.L===I.x?'<br>スーパー豆まきはここまで':I.x>RUSH&&I.L===RUSH?'<br>鬼の足がもとにもどった':'';
     if(I.L%5===0){if(G.en.filter(e=>e.d.boss).length<2)for(const id of BOSS[(I.L/5-1)%BOSS.length])spawn(id);banner('Lv'+I.L+'<br><small>大物の気配…！'+fin+'</small>')}
     else if(I.L%5===1){setTheme(Math.floor((I.L-1)/5)%THEMES.length);if(I.L%10===1)syncFences(true);banner('Lv'+I.L+'<br><small>'+THEMES[G.ti].name+fin+'</small>')}
     else if(fin)banner('Lv'+I.L+'<br><small>'+fin.slice(4)+'</small>')}
@@ -1218,11 +1222,11 @@ function stepInf(dt){
   if((I.gap-=dt)<=0&&G.en.length<INFCAP){
     const ids=Object.keys(ONI).filter(k=>ONI[k].cost&&ONI[k].from<=I.L);let id=ids[Math.floor(R()*ids.length)];if(R()<.35)id=ids[ids.length-1-Math.floor(R()*Math.min(2,ids.length))];
     for(let i=0,n=id==='kid'?2+Math.floor(R()*2):1;i<n;i++)spawn(id,W+16+i*14+R()*10);
-    I.gap=infGap(I.L)*(.6+R()*.8)/(1+2*sk)}
+    I.gap=infGap(I.L)*(.6+R()*.8)/(1+2*sk+2*rushK())}
 }
 function infOver(){
   const I=G.inf,b=I.best,nw=Math.floor(I.t)>(b.t||0),k=S.kills-I.k0,p=S.pts-I.p0;endInf();save();
-  card('<h2>'+(nw?'新記録！':'福が逃げた…')+'</h2><dl class="keys"><dt>耐えた時間</dt><dd>'+mmss(I.t)+'</dd><dt>たどりついたLv</dt><dd>'+I.L+'</dd><dt>退治した鬼</dt><dd>'+k+'体</dd><dt>手に入れた福豆</dt><dd>'+Math.max(0,p)+'粒</dd><dt>これまでの最高</dt><dd>'+mmss(S.inf.t)+'（Lv'+S.inf.L+'）</dd>'+(I.x?'<dt>モード</dt><dd>スーパー豆まき（'+supTxt(I.x)+'）</dd>':'')+'</dl><div class="row"><button class="px go" data-a="inf">もう一度</button><button class="px" data-a="infshop">豆屋へ</button><button class="px" data-a="home">タイトルに戻る</button></div>');refresh()}
+  card('<h2>'+(nw?'新記録！':'福が逃げた…')+'</h2><dl class="keys"><dt>耐えた時間</dt><dd>'+mmss(I.t)+'</dd><dt>たどりついたLv</dt><dd>'+I.L+'</dd><dt>退治した鬼</dt><dd>'+k+'体</dd><dt>手に入れた福豆</dt><dd>'+Math.max(0,p)+'粒</dd><dt>これまでの最高</dt><dd>'+mmss(S[recK(I.x)].t)+'（Lv'+S[recK(I.x)].L+'）</dd>'+(I.x?'<dt>モード</dt><dd>スーパー豆まき（'+supTxt(I.x)+'）</dd>':'')+'</dl><div class="row"><button class="px go" data-a="inf">もう一度</button><button class="px" data-a="infshop">豆屋へ</button><button class="px" data-a="home">タイトルに戻る</button></div>');refresh()}
 function clearField(){G.en=[];G.pop=[];G.bul=[];G.eb=[];G.zone=[];G.dead=[];G.sats=[];for(const k of['fences','fires','mines','vines','drops','meteors','drones','tanks','holes','lines','cibs','hawks','smokes'])G[k]=[];G.mega=G.fuku=G.yarai=null;G.ultT=0;G.combo=0;G.down=false;for(const k in G.st){const s=G.st[k];s.cd=s.rl=0;s.ammo=magOf(k)}}
 
 /* ----- 敵の位置 ----- */
@@ -1833,7 +1837,7 @@ function act(a,id){
   else return;
   buildSlots();hudV='';if(G.mode==='shop'){renderShop();save()}}
 function newGame(){G.inf=null;keepOld();S=fresh();G.cur='hand';G.ult=0;G.pets=[];buildSlots();startWave(1)}
-function toTitle(){endInf();autosave();clearField();closeAll();G.mode='title';setTheme(0);const has=load();$('bExp').hidden=!has;{const r=S.inf||{};$('rec').hidden=!(has&&r.t);$('rec').textContent='無限まめまきの記録　'+mmss(r.t||0)+'　Lv'+(r.L||0)+'　'+(r.k||0)+'体'}$('bCont').hidden=$('bShopT').hidden=!has;hudV='';$('bCont').textContent='第'+S.wave+'波から';$('bNew').textContent=has?'はじめから':'はじめる';$('bNew').className=has?'px':'px go';$('title').classList.add('on');pose();refresh();buildSlots();menuOpen();syncRun()}
+function toTitle(){endInf();autosave();clearField();closeAll();G.mode='title';setTheme(0);const has=load();$('bExp').hidden=!has;{const r=S.inf||{},q=S.infS||{},f=(n,r)=>n+'　'+mmss(r.t||0)+'　Lv'+(r.L||0)+'　'+(r.k||0)+'体';$('rec').hidden=!(has&&(r.t||q.t));$('rec').innerHTML=[r.t&&f('無限まめまきの記録',r),q.t&&f('スーパー豆まきの記録',q)].filter(Boolean).join('<br>')}$('bCont').hidden=$('bShopT').hidden=!has;hudV='';$('bCont').textContent='第'+S.wave+'波から';$('bNew').textContent=has?'はじめから':'はじめる';$('bNew').className=has?'px':'px go';$('title').classList.add('on');pose();refresh();buildSlots();menuOpen();syncRun()}
 function pose(){for(const[id,x,y]of[['grn',.7,0],['red',.6,.5],['blu',.84,.6],['kid',.47,.85],['yel',.93,1]]){const e=spawn(id,W*x,GY+26+y*(H*.77-GY-26));e.an=R()*4}G.aim={x:W*.55,y:H*.72}}
 function pause(){if(G.mode!=='play')return;G.mode='pause';G.down=false;card('<h2>ひと休み</h2><dl class="keys kb-keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>カーソルを動かしてねらう</dd><dt><kbd>Enter</kbd><kbd>J</kbd></dt><dd>カーソルの場所へ豆まき</dd><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>その方向へ豆まき</dd><dt><kbd>←</kbd></dt><dd>竹垣に一番近い鬼をねらう</dd><dt><kbd>Tab</kbd><kbd>Q</kbd><kbd>E</kbd><kbd>1</kbd>〜<kbd>0</kbd></dt><dd>武器の持ちかえ（<kbd>Shift</kbd>+<kbd>Tab</kbd>で逆順）</dd><dt><kbd>Z</kbd></dt><dd>必殺「鬼は外」　豆の雨で鬼をけずる</dd><dt><kbd>X</kbd></dt><dd>必殺「福は内」　福と竹垣を直し、福豆をふらせる</dd><dt><kbd>C</kbd></dt><dd>必殺「鬼やらい」　鬼を押し返す。大物によく効く</dd><dt><kbd>B</kbd><kbd>M</kbd><kbd>P</kbd></dt><dd>豆屋・音・休む</dd></dl><p>進みぐあいは自動で保存されます</p><div class="row"><button class="px go" data-a="resume">つづける</button><button class="px" data-a="shop2">豆屋</button><button class="px" data-a="home">タイトルに戻る</button></div>')}
 function swap(d,fast){const own=belt(),i=own.findIndex(w=>w.id===G.cur);if(own.length>1||i<0)pickW(own[(i+d+own.length)%own.length].id,fast)}
