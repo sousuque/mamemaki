@@ -884,10 +884,12 @@ const Snd={ctx:null,on:true,next:0,
   tone(f,dur,type='square',vol=.1,to=0,at=0){if(!this.ctx||!this.on)return;const t=at||this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+dur)},
   noise(dur,vol=.1,fc=2000,at=0){if(!this.ctx||!this.on)return;const t=at||this.ctx.currentTime,s=this.ctx.createBufferSource(),g=this.ctx.createGain(),l=this.ctx.createBiquadFilter();s.buffer=this.nb;l.type='lowpass';l.frequency.value=fc;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(l);l.connect(g);g.connect(this.out);s.start(t,Math.random()*.5);s.stop(t+dur)},
   last:{},
-  play(k){const now=performance.now();if(now-(this.last[k]||0)<(k==='hit'?50:35))return;this.last[k]=now;
+  play(k){const now=performance.now();if(now-(this.last[k]||0)<(k==='hit'?50:k==='cibs'?28:35))return;this.last[k]=now;
     ({throw:()=>this.tone(300,.09,'triangle',.18,620),gun:()=>{this.noise(.08,.16,3500);this.tone(420,.07,'square',.06,120)},big:()=>{this.noise(.2,.3,1800);this.tone(220,.18,'square',.12,50)},boom:()=>{this.noise(.5,.45,700);this.tone(110,.4,'sine',.4,30)},
       hit:()=>this.tone(900,.05,'square',.05,500),tink:()=>this.tone(2100,.07,'triangle',.1,1500),kill:()=>{this.tone(340,.2,'sawtooth',.09,90);this.tone(900,.1,'square',.05,1400)},hurt:()=>{this.noise(.15,.25,900);this.tone(150,.2,'square',.12,70)},
       buy:()=>[660,880,1320].forEach((f,i)=>this.tone(f,.12,'square',.08,0,this.ctx&&this.ctx.currentTime+i*.07)),no:()=>this.tone(160,.16,'square',.1,110),empty:()=>this.tone(1200,.04,'square',.05),laser:()=>this.tone(1400,.06,'sawtooth',.05,700),flame:()=>this.noise(.1,.12,900),
+      // CIBS … 一発ずつが少し重なって「ヴォーッ」とうなる。低いうなり＋砲声＋薬莢の金属音
+      cibs:()=>{this.tone(118,.08,'sawtooth',.065,82);this.noise(.04,.085,3200);this.tone(1750,.02,'square',.025,950)},
       win:()=>[587,622,784,880,1175].forEach((f,i)=>this.tone(f,.22,'square',.08,0,this.ctx&&this.ctx.currentTime+i*.11)),lose:()=>[440,415,349,294].forEach((f,i)=>this.tone(f,.35,'triangle',.16,0,this.ctx&&this.ctx.currentTime+i*.2)),fuku:()=>[523,587,659,784,880,1047,1175,1319].forEach((f,i)=>this.tone(f,.3,'triangle',.16,0,this.ctx&&this.ctx.currentTime+i*.07)),don:()=>{this.noise(.22,.35,420);this.tone(95,.45,'sine',.5,38)},yarai:()=>{this.noise(.6,.3,1200);[147,196,220,294].forEach((f,i)=>this.tone(f,.5,'sawtooth',.09,f*.98,this.ctx&&this.ctx.currentTime+i*.12))},ult:()=>{this.noise(.8,.4,2400);[294,440,587,880].forEach((f,i)=>this.tone(f,.3,'sawtooth',.08,f*1.5,this.ctx&&this.ctx.currentTime+i*.08))}}[k]||(()=>{}))()},
   /* ----- 8bit音源：パルス波2＋三角波＋ノイズ ----- */
   bus(){const c=this.ctx;this.mus=c.createGain();this.mus.gain.value=.65;this.mus.connect(this.out);
@@ -1372,7 +1374,7 @@ function stepToys(dt){
     while(k.cd<=0){k.cd+=.04;let tx=null,ty=0,bx=1e9;
       for(const b of G.eb){if(b.hp<=0||b.x>=bx)continue;const d=hypot(b.x-sx,b.y-sy);if(d<k.rg){const q=d/700;bx=b.x;tx=b.x+b.vx*q;ty=b.y+b.vy*q}}
       if(tx===null){const e=nearest(sx,sy,k.rg);if(!e)break;const q=hypot(e.x-sx,ey(e)-sy)/700;tx=e.x-(e.d.boss||e.d.fly?0:e.spd*(e.slow>0?.42:1)*q);ty=ey(e)}
-      const a=Math.atan2(ty-sy,tx-sx)+(R()-.5)*.06;k.a=a;k.f=.05;addBul({x:sx+Math.cos(a)*16,y:sy+Math.sin(a)*16,vx:Math.cos(a)*700,vy:Math.sin(a)*700,dmg:k.dmg,kick:2,life:(k.rg+40)/700});Snd.play('gun')}
+      const a=Math.atan2(ty-sy,tx-sx)+(R()-.5)*.06;k.a=a;k.f=.05;addBul({x:sx+Math.cos(a)*16,y:sy+Math.sin(a)*16,vx:Math.cos(a)*700,vy:Math.sin(a)*700,dmg:k.dmg,kick:2,life:(k.rg+40)/700});Snd.play('cibs')}
     k.cd=Math.max(k.cd,0);if(k.t<=0)spark(k.x,k.y-14,['#fff','#c8c4b8','#8a948a'],16)}G.cibs=G.cibs.filter(k=>k.t>0);
   // ト豆ホーク … 上がってから、残りの体力がいちばん多い鬼へ（ほかのミサイルがねらう分は差し引く）
   for(const m of G.hawks){m.t+=dt;if(m.t<0){m.x=hand().x;m.y=hand().y-6;continue}
