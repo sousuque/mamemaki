@@ -155,7 +155,7 @@ h1{margin:0;font-weight:400;font-size:clamp(40px,10.5vmin,84px);line-height:1.05
 .sort{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sort .px{min-height:40px;padding:2px 16px}.sort .px[aria-pressed=true]{background:var(--bean)}
 .ws{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px 12px;align-items:center;background:var(--paper);padding:10px;margin-bottom:10px;box-shadow:0 0 0 3px var(--wood3)}
 .ws.on{box-shadow:0 0 0 3px var(--ink),0 0 0 7px var(--bean)}.ws+.ws.on{margin-top:14px}
-.ws .wi{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;min-height:32px;font-size:14px}.ws .wi img{image-rendering:pixelated}
+.ws .wi .no{opacity:.35;filter:grayscale(1)}.ws .wi{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;min-height:32px;font-size:14px}.ws .wi img{image-rendering:pixelated}
 .ws .b{display:flex;gap:10px}.ws .b .px{min-height:44px;padding:2px 12px}
 @media(max-width:760px){.ws{grid-template-columns:minmax(0,1fr)}.ws .b .px{flex:1}}
 .foot{background:var(--wood2);padding:12px max(16px,calc(50vw - 780px));box-shadow:0 -4px 0 var(--wood3);display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
@@ -1845,9 +1845,10 @@ function renderShop(top){
 function sortedW(){if(S.sort!=='eq')return WEAPONS;const e=belt();return[...e,...WEAPONS.filter(w=>!e.includes(w))]}
 const sortBar=()=>'<div class="sort"><span>並べ方</span>'+[['','はじめの順番'],['eq','装備している武器を上に']].map(([k,n])=>'<button class="px" data-a="sort" data-id="sort'+k+'" aria-pressed="'+(S.sort===k)+'">'+n+'</button>').join('')+'</div>';
 /* 武器セット。いまのスロットの中身と並びを、SETS 個まで覚えておける（S.sets） */
-const setIds=i=>(S.sets[i]||[]).filter(k=>WP[k]&&S.w[k]);
-function setPage(){const now=beltIds().join();let h='';for(let i=0;i<SETS;i++){const ids=setIds(i),on=ids.length&&ids.join()===now;
-    h+='<div class="ws'+(on?' on':'')+'"><b>セット'+(i+1)+'</b><div class="wi">'+(ids.length?ids.map(k=>{const im=GUN_ART[k].img;return'<span title="'+WP[k].name+'">'+px(gunUrl[k],im,im.width>34?1:1.3)+'</span>'}).join(''):'まだ何も記憶していません')+'</div><div class="b"><button class="px go" data-a="setuse" data-id="set'+i+'"'+(on||!ids.length?' aria-disabled="true"':'')+'>'+(on?'使用中':'これを使う')+'</button><button class="px" data-a="setsave" data-id="set'+i+'"'+(on?' aria-disabled="true"':'')+'>'+(ids.length?'今の武器で上書き':'今の武器を記憶')+'</button></div></div>'}
+// 記憶は年越ししても消えない。持っていない武器も覚えたまま見せ（うすく）、使うときは持っている武器だけ並べる
+const setAll=i=>(S.sets[i]||[]).filter(k=>WP[k]),setIds=i=>setAll(i).filter(k=>S.w[k]);
+function setPage(){const now=beltIds().join();let h='';for(let i=0;i<SETS;i++){const ids=setIds(i),all=setAll(i),on=ids.length&&ids.length===all.length&&ids.join()===now;
+    h+='<div class="ws'+(on?' on':'')+'"><b>セット'+(i+1)+'</b><div class="wi">'+(all.length?all.map(k=>{const im=GUN_ART[k].img;return'<span'+(S.w[k]?'':' class="no"')+' title="'+WP[k].name+(S.w[k]?'':'（まだ持っていない）')+'">'+px(gunUrl[k],im,im.width>34?1:1.3)+'</span>'}).join(''):'まだ何も記憶していません')+'</div><div class="b"><button class="px go" data-a="setuse" data-id="set'+i+'"'+(on||!ids.length?' aria-disabled="true"':'')+'>'+(on?'使用中':'これを使う')+'</button><button class="px" data-a="setsave" data-id="set'+i+'"'+(on?' aria-disabled="true"':'')+'>'+(all.length?'今の武器で上書き':'今の武器を記憶')+'</button></div></div>'}
   return h}
 /* 武器スロットの画面。押して選ぶ→押して入れかえ。つかんで動かすこともできる */
 let held1=null;
@@ -1890,7 +1891,7 @@ function act(a,id){
   else if(a==='upw'&&S.w[id]<maxLv(id)&&pay(upCost(WP[id]))){const o=wName(WP[id]);S.w[id]++;const nn=wName(WP[id]);$('shopMsg').textContent=o!==nn?o+'が「'+nn+'」になった！':nn+'がLv'+S.w[id]+'になった！'}
   else if(a==='sort')S.sort=id.slice(4);
   else if(a==='setsave'){const i=+id.slice(3);while(S.sets.length<SETS)S.sets.push([]);S.sets[i]=beltIds();Snd.play('buy');$('shopMsg').textContent='今の武器をセット'+(i+1)+'に記憶した！'}
-  else if(a==='setuse'){const i=+id.slice(3),ids=setIds(i);if(!ids.length){Snd.play('no');$('shopMsg').textContent='セット'+(i+1)+'にはまだ何も記憶していません'}else{held1=null;setBelt(ids);Snd.play('throw');$('shopMsg').textContent='セット'+(i+1)+'に持ちかえた！'}}
+  else if(a==='setuse'){const i=+id.slice(3),ids=setIds(i);if(!ids.length){Snd.play('no');$('shopMsg').textContent='セット'+(i+1)+(setAll(i).length?'の武器を、まだ一つも持っていません':'にはまだ何も記憶していません')}else{held1=null;setBelt(ids);Snd.play('throw');$('shopMsg').textContent='セット'+(i+1)+'に持ちかえた！'+(ids.length<setAll(i).length?'（持っている武器だけ）':'')}}
   else if(a==='slot')tapSlot(+id.slice(1));
   else if(a==='stow')tapStore(id);
   else if(a==='unslot')unslot(+id.slice(1));
