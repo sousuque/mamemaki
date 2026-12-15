@@ -304,19 +304,19 @@ const SUPPORTS=[
 /* 年越し（クッキークリッカーのアセンドにあたる）。第ASCW波をこえると、福豆・武器・豆・守りを手放して第1波からやり直せる。
    生涯の福豆から「年」が決まり、年越しで上がった年のぶん「年豆」をもらう。年1つごとに威力と福豆が +2%（年男で +3%）。
    年豆は豆屋の「ご利益」で使う。c はLvごとの値段（年豆）、icon は絵（b:豆 w:武器 s:守り） */
-const ASCW=30,ASCK=1000;
+const ASCW=50,ASCK=1000;
 const BLESS=[
- {id:'tane',name:'福の種銭',c:[1,4,12],icon:'b:gold',desc:'年越しのあと、福豆を持って始まる。',n:'はじめの福豆',fx:l=>[0,500,5000,50000][l]+'粒'},
- {id:'kaden',name:'家伝の手投げ',c:[2,6,18],icon:'w:hand',desc:'家に伝わる投げ方。年越しのあと、手投げが強いところから始まる。',n:'はじめの手投げ',fx:l=>'Lv'+[1,5,10,15][l]},
- {id:'fuku',name:'福の神',c:[2,4,7,11,16],icon:'b:daifuku',desc:'福の神がついて、もらえる福豆が増える。',n:'もらえる福豆',fx:l=>'+'+10*l+'%'},
- {id:'ooiri',name:'大入り袋',c:[1,3,6,10,15],icon:'s:neko',desc:'波をこえたごほうびが大入りになる。',n:'波のごほうび',fx:l=>'+'+40*l+'%'},
- {id:'mekiki',name:'豆の目利き',c:[2,4,7,11,16],icon:'b:lens',desc:'よい豆武器を見ぬき、安く買って安く強化する。',n:'豆武器の値段',fx:l=>(l?'−'+6*l:'±0')+'%'},
- {id:'kuchi',name:'棟梁の口利き',c:[2,4,7,11,16],icon:'s:daiku',desc:'棟梁のつてで、豆の種類と守りとお供が安くなる。',n:'豆・守り・お供の値段',fx:l=>(l?'−'+6*l:'±0')+'%'},
- {id:'sosi',name:'必殺の素質',c:[2,4,7,11,16],icon:'s:ult',desc:'生まれつきの勘。必殺のゲージが早くたまる。',n:'必殺のゲージ',fx:l=>'+'+12*l+'%'},
- {id:'chiku',name:'竹林の加護',c:[3,8,20],icon:'s:fence',desc:'裏の竹林から、年越しのあとすぐに竹垣を建てられる。',n:'はじめの竹垣',fx:l=>l?'増築・補強 Lv'+2*l:'なし'},
- {id:'kura',name:'豆蔵の鍵',c:[25],icon:'b:niji',desc:'年越ししても、買った豆の種類を持ちこす（虹色の福豆のLvはもどる）。',n:'豆の種類',fx:l=>l?'持ちこす':'煎り大豆にもどる'},
- {id:'saisen',name:'お賽銭箱',c:[3,6,10,15,22],icon:'s:okame',desc:'遊んでいないあいだも、お賽銭で福豆がたまる。1時間に「波のごほうび」10回分。10分以上あけて開くと受けとれる。',n:'ためられる時間',fx:l=>l?[0,4,8,12,18,24][l]+'時間':'なし'},
- {id:'toshi',name:'年男',c:[50],icon:'b:soy',desc:'年の数だけ豆を食べた、たのもしい年男。年1つごとの効果が強くなる。',n:'年1つごとの威力・福豆',fx:l=>'+'+(l?3:2)+'%'},
+ {id:'tane',name:'福の種銭',c:[1,3,8],icon:'b:gold',desc:'年越しのあと、福豆を持って始まる。',n:'はじめの福豆',fx:l=>[0,500,5000,50000][l]+'粒'},
+ {id:'kaden',name:'家伝の手投げ',c:[1,4,10],icon:'w:hand',desc:'家に伝わる投げ方。年越しのあと、手投げが強いところから始まる。',n:'はじめの手投げ',fx:l=>'Lv'+[1,5,10,15][l]},
+ {id:'fuku',name:'福の神',c:[1,2,4,6,9],icon:'b:daifuku',desc:'福の神がついて、もらえる福豆が増える。',n:'もらえる福豆',fx:l=>'+'+10*l+'%'},
+ {id:'ooiri',name:'大入り袋',c:[1,2,3,5,8],icon:'s:neko',desc:'波をこえたごほうびが大入りになる。',n:'波のごほうび',fx:l=>'+'+40*l+'%'},
+ {id:'mekiki',name:'豆の目利き',c:[1,2,4,6,9],icon:'b:lens',desc:'よい豆武器を見ぬき、安く買って安く強化する。',n:'豆武器の値段',fx:l=>(l?'−'+6*l:'±0')+'%'},
+ {id:'kuchi',name:'棟梁の口利き',c:[1,2,4,6,9],icon:'s:daiku',desc:'棟梁のつてで、豆の種類と守りとお供が安くなる。',n:'豆・守り・お供の値段',fx:l=>(l?'−'+6*l:'±0')+'%'},
+ {id:'sosi',name:'必殺の素質',c:[1,2,4,6,9],icon:'s:ult',desc:'生まれつきの勘。必殺のゲージが早くたまる。',n:'必殺のゲージ',fx:l=>'+'+12*l+'%'},
+ {id:'chiku',name:'竹林の加護',c:[2,5,12],icon:'s:fence',desc:'裏の竹林から、年越しのあとすぐに竹垣を建てられる。',n:'はじめの竹垣',fx:l=>l?'増築・補強 Lv'+2*l:'なし'},
+ {id:'kura',name:'豆蔵の鍵',c:[15],icon:'b:niji',desc:'年越ししても、買った豆の種類を持ちこす（虹色の福豆のLvはもどる）。',n:'豆の種類',fx:l=>l?'持ちこす':'煎り大豆にもどる'},
+ {id:'saisen',name:'お賽銭箱',c:[2,4,6,9,13],icon:'s:okame',desc:'遊んでいないあいだも、お賽銭で福豆がたまる。1時間に、最後にこえた波で手に入れた福豆の5回分。10分以上あけて開くと受けとれる。',n:'ためられる時間',fx:l=>l?[0,4,8,12,18,24][l]+'時間':'なし'},
+ {id:'toshi',name:'年男',c:[30],icon:'b:soy',desc:'年の数だけ豆を食べた、たのもしい年男。年1つごとの効果が強くなる。',n:'年1つごとの威力・福豆',fx:l=>'+'+(l?3:2)+'%'},
 ];
 /* 鬼。from=出はじめる波 cost=波の予算をいくつ使うか tip=初めて出る波に出す一言。from の小さい順に並べる */
 const ONI={
@@ -1005,7 +1005,7 @@ const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
 const WP=Object.fromEntries(WEAPONS.map(w=>[w.id,w])),BP=Object.fromEntries(BEANS.map(b=>[b.id,b])),SP=Object.fromEntries(SUPPORTS.map(s=>[s.id,s]));
 const R=Math.random,TAU=Math.PI*2,hypot=Math.hypot,clamp=(v,a,b)=>v<a?a:v>b?b:v,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KEY='mamemaki-save-1';
-const fresh=()=>({pts:0,wave:1,best:0,kills:0,w:{hand:1},b:['soy'],bean:'soy',sup:{},bl:{},sets:[],sort:'',hp:100,cur:'hand',belt:['hand'],t:0,ver:0,inf:{},infS:{},away:{},asc:{n:0,all:0,toshi:0,mame:0,up:{}}});
+const fresh=()=>({pts:0,wave:1,best:0,kills:0,w:{hand:1},b:['soy'],bean:'soy',sup:{},bl:{},sets:[],sort:'',hp:100,cur:'hand',belt:['hand'],t:0,ver:0,inf:{},infS:{},away:{},asc:{n:0,all:0,toshi:0,mame:0,last:0,up:{}}});
 const SETS=5,BELT=10,belt=()=>S.belt.filter(k=>WP[k]&&S.w[k]).slice(0,BELT).map(k=>WP[k]),
   beltIds=()=>belt().map(w=>w.id),setBelt=ids=>{S.belt=[...ids,...S.belt.filter(k=>!WP[k])];if(!ids.includes(G.cur))G.cur=ids[ids.length-1]},
   store=()=>WEAPONS.filter(w=>S.w[w.id]&&!S.belt.includes(w.id));
@@ -1133,7 +1133,7 @@ function tidy(d){
   if(!(d.ver>=3))o.belt.sort((a,b)=>(WP[a]?WP[a].price:0)-(WP[b]?WP[b].price:0));
   o.away=pick(d.away,()=>1);o.bl=pick(d.bl,()=>NIJIMAX);o.sort=d.sort==='eq'?'eq':'';o.sets=Array.from({length:SETS},(_,i)=>arr((Array.isArray(d.sets)?d.sets:[])[i]).filter(k=>/^\w+$/.test(k)).slice(0,BELT));
   // 年越し。前のデータ（asc がない）は、福豆と買ったものの値段の合計を生涯の福豆とみなす
-  const a=d.asc&&typeof d.asc==='object'?d.asc:null;o.asc={...(a||{}),n:num(a&&a.n,0,1e6,0),all:num(a&&a.all,0,1e15,0),toshi:num(a&&a.toshi,0,1e6,0),mame:num(a&&a.mame,0,1e6,0),up:pick(a&&a.up,k=>BL[k]?BL[k].c.length:9)};
+  const a=d.asc&&typeof d.asc==='object'?d.asc:null;o.asc={...(a||{}),n:num(a&&a.n,0,1e6,0),all:num(a&&a.all,0,1e15,0),toshi:num(a&&a.toshi,0,1e6,0),mame:num(a&&a.mame,0,1e6,0),last:num(a&&a.last,0,1e13,0),up:pick(a&&a.up,k=>BL[k]?BL[k].c.length:9)};
   if(!a)o.asc.all=Math.min(1e15,Math.floor(worth(o)));
   o.cur=typeof d.cur==='string'?d.cur:'hand';return o}
 /* 持ちものを福豆に直すといくらか（前のデータの見積もり用。値引きなしの値段で数える） */
@@ -1244,7 +1244,7 @@ function spawn(id,x,y){const d=ONI[id],a=oniArt(id),n=wv(),k=G.mode==='title'?1:
   const e={id,d,a,x:x??W+a.w*.4,y:y??(d.boss?H*.62+(d.oy??20):top+R()*(bot-top)),hp:d.hp*k,max:d.hp*k,lid:(d.lid||0)*k,spd:d.spd*(.9+R()*.2)*(d.boss?1:(Math.min(G.inf?2.6:1.9,1+.015*(n-1))+.006*late(n,45)))*clamp(W/360,.62,2.1)*(G.inf&&!d.thief&&rushK()?1.6:1),an:R()*4,at:1,sk:3,sm:5,slow:0,burn:0,fl:0,kb:0,bt:0,out:false};
   e.y=Math.min(e.y,H-6);G.en.push(e);return e}
 function setTheme(i){const k=i+'/'+W+'x'+H;if(G.theme!==k){G.theme=k;G.ti=i;G.bg=drawBG(i)}}
-function startWave(n){S.wave=n;S.best=Math.max(S.best,n);clearField();setTheme(stageOf(n));G.q=genWave(n);G.wt=0;G.endT=0;G.daruma=darN(sl('daruma'));syncFences(true);G.mode='play';closeAll();save();lsSet(BAK,memSave);refresh();
+function startWave(n){S.wave=n;G.all0=S.asc.all;S.best=Math.max(S.best,n);clearField();setTheme(stageOf(n));G.q=genWave(n);G.wt=0;G.endT=0;G.daruma=darN(sl('daruma'));syncFences(true);G.mode='play';closeAll();save();lsSet(BAK,memSave);refresh();
   const nw=n>1&&Object.values(ONI).find(d=>d.cost&&d.from===n&&d.tip);
   banner('第'+n+'波'+(n%5===0?'<br><small>大物の気配…！</small>':n===1||stageOf(n)!==stageOf(n-1)?'<br><small>'+THEMES[G.ti].name+'</small>':'')+(nw?'<br><small>新しい鬼「'+nw.name+'」<br>'+nw.tip+'</small>':''));G.say=1.6}
 /* ----- 無限まめまき -----
@@ -1633,7 +1633,7 @@ function damage(n){if(G.mode!=='play'||G.endT||(ulting()&&ultLv()>=40))return;S.
   if(S.hp<=0){S.hp=0;G.mode='over';Snd.play('lose');G.down=false;if(G.inf){infOver();return}
   card('<h2>福が逃げた…</h2><p>第'+S.wave+'波で力つきた。福豆と武器はそのまま。豆屋で備えて、もう一度。</p><div class="row"><button class="px go" data-a="retry">もう一度</button><button class="px" data-a="shop">豆屋へ</button></div>')}refresh()}
 function waveEnd(){
-  const n=S.wave,b=waveRew(n);gain(b);S.wave=n+1;S.hp=Math.min(maxHp(),S.hp+10);clearField();save();syncRun();
+  const n=S.wave,b=waveRew(n);gain(b);if(G.all0!=null)S.asc.last=Math.max(0,Math.round(S.asc.all-G.all0));S.wave=n+1;S.hp=Math.min(maxHp(),S.hp+10);clearField();save();syncRun();
   if(n===LAST){G.mode='clear';card('<h2>福は内！<br>鬼退治、成功！</h2><p>鬼神 大嶽丸を打ち破り、すべての里に春が来た。退治した鬼は全部で'+S.kills+'体。ここから先は、終わりのない節分が待っている。年越しして、新しい年をはじめることもできる。</p><div class="row"><button class="px go" data-a="shop">まだまだ続ける</button><button class="px ny" data-a="asc">年越し</button></div>');refresh()}
   else{G.mode='next';openShop('第'+n+'波クリア！ 福豆 +'+b)}}
 
@@ -1933,7 +1933,7 @@ function blessPage(){return BLESS.map(b=>{const l=bu(b.id),mx=b.c.length,c=b.c[l
 const ascStat=()=>{const A=S.asc;return'<dl class="keys"><dt>年</dt><dd>'+A.toshi+'（威力・福豆 +'+ascPct(A.toshi)+'%）</dd><dt>年豆</dt><dd>'+A.mame+'粒</dd><dt>年越し</dt><dd>'+A.n+'回</dd><dt>次の年豆まで</dt><dd>福豆 あと'+nextToshi()+'粒</dd></dl>'};
 function ascCard(){const A=S.asc,g=ascGain(),t=A.toshi,k=bu('kura');
   if(!canAsc()){card('<h2>年越し</h2><p>'+(S.wave<=ASCW?'この年のうちに第'+ASCW+'波をこえると、年越しができる（いまは第'+S.wave+'波）。':'まだ年豆がもらえない。もっと福豆を手に入れよう。')+'</p>'+ascStat()+'<div class="row"><button class="px go" data-a="home" data-f>もどる</button></div>');return}
-  card('<h2>年越し</h2><p>福豆・豆武器・守りとお供を手放し、第1波からやり直す。そのかわり年が上がり、年豆を授かる。</p><dl class="keys"><dt>授かる年豆</dt><dd>+'+g+'粒</dd><dt>年</dt><dd>'+t+' → '+(t+g)+'（威力・福豆 +'+ascPct(t+g)+'%）</dd><dt>なくなる</dt><dd>福豆・豆武器・'+(k?'':'豆・')+'守りとお供・波</dd><dt>残る</dt><dd>年・年豆・ご利益・'+(k?'豆・':'')+'記録</dd></dl><div class="row"><button class="px ny" data-a="asc2">年越しする</button><button class="px" data-a="home" data-f>やめる</button></div>')}
+  card('<h2>年越し</h2><p>福豆・豆武器・守りとお供を手放し、第1波からやり直す。そのかわり年が上がり、年豆を授かる。先へ進めなくなってからのほうが、たくさん授かれる。</p><dl class="keys"><dt>授かる年豆</dt><dd>+'+g+'粒</dd><dt>年</dt><dd>'+t+' → '+(t+g)+'（威力・福豆 +'+ascPct(t+g)+'%）</dd><dt>なくなる</dt><dd>福豆・豆武器・'+(k?'':'豆・')+'守りとお供・波</dd><dt>残る</dt><dd>年・年豆・ご利益・'+(k?'豆・':'')+'記録</dd></dl><div class="row"><button class="px ny" data-a="asc2">年越しする</button><button class="px" data-a="home" data-f>やめる</button></div>')}
 /* 年越し。ご利益のぶん、はじめから少し持たせる。直前のデータは「前のデータにもどす」で一度だけもどせる */
 function ascend(){if(!canAsc())return;const A=S.asc,g=ascGain(),t0=A.toshi;keepOld();endInf();
   A.toshi+=g;A.mame+=g;A.n++;const c=2*bu('chiku');
@@ -1943,7 +1943,7 @@ function ascend(){if(!canAsc())return;const A=S.asc,g=ascGain(),t0=A.toshi;keepO
   card('<h2>あけまして、福は内！</h2><p>'+A.n+'度目の年越し。年が'+t0+'から'+A.toshi+'になり、年豆を'+g+'粒授かった。</p><p>威力・福豆 +'+ascPct(A.toshi)+'%で、第1波から新しい年をはじめよう。</p><div class="row"><button class="px go" data-a="goriyaku" data-f>ご利益を授かる</button></div>');refresh()}
 /* お賽銭箱。10分以上あけて開くと、あいだの福豆を受けとる */
 function saisen(){const l=bu('saisen');if(!l||!S.t||G.mode!=='title'||$('card').classList.contains('on'))return;const h=Math.min((Date.now()-S.t)/36e5,[0,4,8,12,18,24][l]);if(!(h>=1/6))return;
-  const p=Math.round(waveRew(S.wave)*10*h);gain(p);save();Snd.play('buy');noteCard('お賽銭箱','留守のあいだに、お賽銭で福豆が'+p+'粒たまっていた（'+(h>=1?Math.floor(h)+'時間':'')+Math.floor(h*60%60)+'分ぶん）。')}
+  const p=Math.round((S.asc.last||waveRew(S.wave)*10)*5*h);gain(p);save();Snd.play('buy');noteCard('お賽銭箱','留守のあいだに、お賽銭で福豆が'+p+'粒たまっていた（'+(h>=1?Math.floor(h)+'時間':'')+Math.floor(h*60%60)+'分ぶん）。')}
 function newGame(){G.inf=null;keepOld();S=fresh();G.cur='hand';G.ult=0;G.pets=[];buildSlots();startWave(1)}
 function toTitle(){endInf();autosave();clearField();closeAll();G.mode='title';setTheme(0);const has=load();$('bExp').hidden=!has;{const r=S.inf||{},q=S.infS||{},f=(n,r)=>n+'　'+mmss(r.t||0)+'　Lv'+(r.L||0)+'　'+(r.k||0)+'体';const A=S.asc,ay=has&&(A.n>0||S.wave>ASCW);$('rec').hidden=!(has&&(r.t||q.t||ay));$('rec').innerHTML=[ay&&'年 '+A.toshi+'（威力・福豆 +'+ascPct(A.toshi)+'%）　年豆 '+A.mame+'粒'+(canAsc()?'　年越しで +'+ascGain():''),r.t&&f('無限まめまきの記録',r),q.t&&f('スーパー豆まきの記録',q)].filter(Boolean).join('<br>');$('bAsc').hidden=!ay}$('bCont').hidden=$('bShopT').hidden=!has;hudV='';$('bCont').textContent='第'+S.wave+'波から';$('bNew').textContent=has?'はじめから':'はじめる';$('bNew').className=has?'px':'px go';$('title').classList.add('on');pose();refresh();buildSlots();menuOpen();syncRun()}
 function pose(){for(const[id,x,y]of[['grn',.7,0],['red',.6,.5],['blu',.84,.6],['kid',.47,.85],['yel',.93,1]]){const e=spawn(id,W*x,GY+26+y*(H*.77-GY-26));e.an=R()*4}G.aim={x:W*.55,y:H*.72}}
