@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>豆まき鬼退治</title>
-<meta name="claude:search" content="ドット絵の節分シューティングゲーム。庭に押し寄せる鬼に豆を投げて退治し、ためた福豆で豆グナム、豆ートイーグル、豆ットランチャーなどの豆武器や特別な豆を買って強くなる。夕暮れの庭から鬼ヶ島まで全22ステージ200波のタワーディフェンス風で、終わりなく鬼が押し寄せる無限モードや、すべてを手放して強くなりやり直す「年越し」（アセンド）もある。キーボード（WASDと矢印）、マウス、スマホで遊べる。Setsubun bean-throwing pixel art defense shooter game.">
+<meta name="claude:search" content="ドット絵の節分シューティングゲーム。庭に押し寄せる鬼に豆を投げて退治し、ためた福豆で豆グナム、豆ートイーグル、豆ットランチャーなどの豆武器や特別な豆を買って強くなる。夕暮れの庭から鬼ヶ島まで全22ステージ200波のタワーディフェンス風で、終わりなく鬼が押し寄せる無限モードや、すべてを手放して強くなりやり直す「年越し」（アセンド）、しばり・干支・ご利益の木、実績・鬼図鑑・武器の熟練度、日替わりの「今日の節分」と段位、限界突破・合わせ豆・お供の進化、裏の200波と大物の再戦などのやりこみ要素もある。キーボード（WASDと矢印）、マウス、スマホで遊べる。Setsubun bean-throwing pixel art defense shooter game.">
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABYUlEQVR4nO3YvRHCMAwFYEZgBHpaBmIeJqLMSNkgVBQx905/lh2ipzt1EEnfYZv4cmEwGIzEuF9vmydn990tygF4Bz4NSFkA1Pi6PE25vB67/BuQsgDSwNv63qUXhABHA7AOfjoIAgAAaXAvhLQ5EmAWAGq49xI43FIoCxD9oxNNtBQIQAACzAH4NjJrcALMPgYJUB0gG6IdXLooGQZSBkAqhCC8IGhgNHj6FVpZAPQg1LjUmDetfXTbLMsCaAtpIaww0vfTj82yAFIh7wWHdRNtc9hlKgEAQK9LzihwFKCFIAACQA+KNtZugtY61sHNm2FZAOsx421MC9A7CdAbwJuj6hAgCpD1Ex1VBw0Oj8HyAC1EdmNtnax67peh8gCzlkK0nvb1+mdwAighvA1qG0Of82b7fAJoAbQQvRuL1gsPTAAlhLVBaVBtPWuGByeAESS7sWEDWhspB8BgMBiME8UHmIuD+mgJM6MAAAAASUVORK5CYII=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
@@ -99,6 +99,17 @@ kbd{display:inline-block;font:inherit;font-size:14px;line-height:20px;min-width:
 #ghost{position:fixed;left:0;top:0;width:60px;z-index:20;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #2b102088)}
 @media(min-width:1000px){.sg:not(.store){grid-template-columns:repeat(10,minmax(0,1fr))}}
 @media(max-width:600px){#title .row{gap:8px}#title .sub .px{font-size:15px;padding-inline:8px;gap:5px}.tabs button{font-size:14px;padding:4px 2px!important}.sg{gap:8px}.sg.store{grid-template-columns:repeat(3,minmax(0,1fr))}.bb{height:96px}.bb b{font-size:13px}#masu{padding:6px 4px}#masu::before,#masu::after{width:4px}}
+/* やりこみ */
+#toast{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:#2b1020e6;color:#ffe23a;padding:3px 12px;font-size:15px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:6;white-space:nowrap;box-shadow:0 0 0 2px #ffe23a}#toast.on{opacity:1}
+.wkm{display:inline-block;background:var(--red);color:#fff;font-size:14px;line-height:1.2;padding:0 4px;vertical-align:2px}
+.ykt{gap:6px!important}.ykt .px{min-height:40px;font-size:16px;padding:2px 12px}.ykt .px[aria-pressed=true]{background:var(--bean)}
+.yk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(100%,960px);text-align:left;margin:0}
+.yk>div{background:#3e1c30;padding:6px 8px;box-shadow:0 0 0 2px #00000066;display:grid;gap:2px;align-content:start;font-size:14px;line-height:1.35}
+.yk>div b{font-weight:400;font-size:16px;color:#fff}.yk>div small{opacity:.85}.yk .ok{background:#4a3424;box-shadow:0 0 0 2px #ffe23a}.yk .no2{opacity:.55}
+.yk .im{height:58px;display:grid;place-items:center}.yk .im img{image-rendering:pixelated;max-height:58px;max-width:100%}.yk .sh img{filter:brightness(0) opacity(.6)}
+.yk .g1{box-shadow:0 0 0 3px #c8743a}.yk .g2{box-shadow:0 0 0 3px #d8dce8}.yk .g3{box-shadow:0 0 0 3px #ffd23f;background:#4a3c1c}
+.yk.wide{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.yk .px{min-height:36px;padding:2px 8px;font-size:15px}.yk .st2{display:flex;gap:6px;flex-wrap:wrap}
+#card:has([data-yk]){background:#2b1020f4;place-content:start center}
 /* 重なる画面 */
 .ov{display:none}
 .ov.on{display:grid}
@@ -184,12 +195,13 @@ h1{margin:0;font-weight:400;font-size:clamp(40px,10.5vmin,84px);line-height:1.05
     <div id="boss"></div>
     <div id="combo"></div>
     <div id="banner" aria-live="polite"></div>
+    <div id="toast" aria-live="polite"></div>
     <div id="hint"><span><b class="kb" style="font-weight:400"><kbd>→</kbd>で豆まき　<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>でねらって<kbd>Enter</kbd></b><b class="tc" style="font-weight:400">鬼を押しっぱなしで豆まき</b></span></div>
     <div id="title" class="ov on">
       <h1>豆まき鬼退治</h1>
       <div>
         <div class="row"><button class="px go" id="bCont" hidden>つづきから</button><button class="px go" id="bNew">はじめる</button><button class="px gr" id="bInf">無限まめまき</button><button class="px" id="bShopT" hidden>豆屋</button><button class="px ny" id="bAsc" hidden>年越し</button></div>
-        <div class="row sub"><button class="px" id="bData">セーブデータ</button><button class="px" id="bFull" hidden>全画面</button><button class="px" id="bExp"><img class="mi" alt="" width="22" height="20">エクスポート</button><button class="px" id="bImp"><img class="mi" alt="" width="22" height="20">インポート</button><input type="file" id="fImp" accept=".omame" hidden></div>
+        <div class="row sub"><button class="px ny" id="bYk" hidden>やりこみ</button><button class="px" id="bData">セーブデータ</button><button class="px" id="bFull" hidden>全画面</button><button class="px" id="bExp"><img class="mi" alt="" width="22" height="20">エクスポート</button><button class="px" id="bImp"><img class="mi" alt="" width="22" height="20">インポート</button><input type="file" id="fImp" accept=".omame" hidden></div>
         <p class="how" id="rec" hidden></p>
         <p class="how" id="how"><span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>でねらって<kbd>Enter</kbd>で豆まき　<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>で自動ねらい</span><span class="tc">ねらって押しっぱなしで豆まき。鬼を竹垣に近づけるな！</span></p>
       </div>
@@ -308,7 +320,7 @@ const SUPPORTS=[
 const ASCW=50,ASCK=1000,ASCM=2; // ASCM … 上がった年1つにつき授かる年豆（年の効果はそのまま、ご利益を買うお金だけ増やす）
 /* 近道。Lvごとに始められる波。とばした波の福豆は、その年の10波ごとの稼ぎ（S.asc.mile）から出す。
    記録のない波（前のデータなど）は、上手な自動プレイの稼ぎの伸び SCREF（[波, それまでの福豆]）から見積もる */
-const SCUT=[1,11,31,61,101,151],SCREF=[[0,0],[10,4e3],[20,2.3e4],[30,7.1e4],[40,2.48e5],[50,6.98e5],[60,2.29e6],[80,1.42e7],[100,4.03e7],[120,9.02e7],[150,2.49e8],[180,4.81e8],[200,6.52e8]];
+const SCUT=[1,11,31,61,101,151,176,201],SCREF=[[0,0],[10,4e3],[20,2.3e4],[30,7.1e4],[40,2.48e5],[50,6.98e5],[60,2.29e6],[80,1.42e7],[100,4.03e7],[120,9.02e7],[150,2.49e8],[180,4.81e8],[200,6.52e8]];
 const BLESS=[
  {id:'tane',name:'福の種銭',c:[1,3,8],icon:'b:gold',desc:'年越しのあと、福豆を持って始まる。',n:'はじめの福豆',fx:l=>[0,500,5000,50000][l]+'粒'},
  {id:'kaden',name:'家伝の手投げ',c:[1,4,10],icon:'w:hand',desc:'家に伝わる投げ方。年越しのあと、手投げが強いところから始まる。',n:'はじめの手投げ',fx:l=>'Lv'+[1,5,10,15][l]},
@@ -322,7 +334,51 @@ const BLESS=[
  {id:'saisen',name:'お賽銭箱',c:[2,4,6,9,13],icon:'s:okame',desc:'遊んでいないあいだも、お賽銭で福豆がたまる。1時間に、最後にこえた波で手に入れた福豆の5回分。10分以上あけて開くと受けとれる。',n:'ためられる時間',fx:l=>l?[0,4,8,12,18,24][l]+'時間':'なし'},
  {id:'chika',name:'近道',c:[2,4,8,12,18],icon:'s:kiji',desc:'年越しのあと、その年にこえた波の先から始められる。とばした波でその年に手に入れた福豆を持っていく（年には数えない）。',n:'はじめる波',fx:l=>'第'+SCUT[l]+'波'},
  {id:'toshi',name:'年男',c:[30],icon:'b:soy',desc:'年の数だけ豆を食べた、たのもしい年男。年1つごとの効果が強くなる。',n:'年1つごとの威力・福豆',fx:l=>'+'+(l?3:2)+'%'},
+ // ご利益の木。req=[親, 親のLv] … 親をそこまで授かると現れる
+ {id:'fuku2',req:['fuku',5],name:'福の神・二',c:[12,18,26],icon:'b:shichi',desc:'福の神がもう一柱。もらえる福豆がさらに増える。',n:'もらえる福豆',fx:l=>'+'+15*l+'%'},
+ {id:'kaden2',req:['kaden',3],name:'秘伝の手投げ',c:[15,25],icon:'w:hand',desc:'一子相伝の奥義。年越しのあと、手投げがもっと強いところから始まる。',n:'はじめの手投げ',fx:l=>l?'Lv'+[15,20,25][l]:'家伝のまま'},
+ {id:'tane2',req:['tane',3],name:'千両箱',c:[12,20,30],icon:'b:gold',desc:'蔵の奥の千両箱。年越しのあと、さらに福豆を持って始まる。',n:'はじめの福豆',fx:l=>'+'+bigN([0,2e5,1e6,5e6][l])+'粒'},
+ {id:'chika2',req:['chika',5],name:'近道・奥',c:[25,40],icon:'s:kiji',desc:'獣道のさらに奥。もっと先の波から始められる。',n:'はじめる波',fx:l=>l?'第'+SCUT[5+l]+'波':'近道のまま'},
+ {id:'saisen2',req:['saisen',5],name:'大賽銭',c:[15,25],icon:'s:okame',desc:'参拝客が倍増。お賽銭が多くたまる。',n:'お賽銭',fx:l=>(l+1)+'倍'},
+ {id:'toshi3',req:['toshi',1],name:'年女',c:[60],icon:'b:azuki',desc:'年男と年女がそろって、年の効果がもっと強くなる。',n:'年1つごとの威力・福豆',fx:l=>'+'+(l?4:3)+'%'},
 ];
+/* しばり。年越しのときに一つ選ぶ。しばったまま第SBW波をこえると達成（年豆と、達成数×5%の威力・福豆） */
+const SBW=100,SHIBARI=[
+ {id:'hand',name:'手投げだけ',desc:'手投げのほかの豆武器を買えない'},
+ {id:'soy',name:'煎り大豆だけ',desc:'豆の種類を買えない（豆蔵の鍵があっても煎り大豆）'},
+ {id:'nofence',name:'竹垣なし',desc:'竹垣の増築・補強・棟梁・柊いわし・だるまをそなえられない'},
+ {id:'nopet',name:'お供なし',desc:'豆柴・雉・猿を仲間にできない'}];
+/* 干支。年越しのたびに一つ進む（1回目が子年）。k は効く所 */
+const ETO=[
+ {n:'子',d:'もらえる福豆 +15%',k:{fuku:1.15}},
+ {n:'丑',d:'福の上限 +20%',k:{hp:1.2}},
+ {n:'寅',d:'威力 +10%',k:{dmg:1.1}},
+ {n:'卯',d:'もらえる福豆 +25%、鬼の足 +10%',k:{fuku:1.25,spd:1.1}},
+ {n:'辰',d:'必殺のゲージ +20%',k:{ult:1.2}},
+ {n:'巳',d:'燃える・刺さるダメージ +40%',k:{dot:1.4}},
+ {n:'午',d:'連射 +10%',k:{rate:1.1}},
+ {n:'未',d:'お供の強さ +25%',k:{pet:1.25}},
+ {n:'申',d:'波のごほうび +40%',k:{rew:1.4}},
+ {n:'酉',d:'金鬼がよく来る',k:{gold:2}},
+ {n:'戌',d:'受ける傷 −12%',k:{hurt:.88}},
+ {n:'亥',d:'威力 +20%、受ける傷 +15%',k:{dmg:1.2,hurt:1.15}}];
+/* 今日の節分。日付で一つ決まる無限まめまきの決まり */
+const DAILY=[
+ {n:'鬼の大行列',d:'鬼が倍出る。福豆も倍',gap:.5,pts:2},
+ {n:'韋駄天の鬼',d:'鬼の足が1.4倍。豆の威力は1.5倍',spd:1.4,dmg:1.5},
+ {n:'大物祭り',d:'3Lvごとに大物が来る',boss:3},
+ {n:'金鬼だらけ',d:'金鬼がどんどん来る',gold:5},
+ {n:'石頭の鬼',d:'鬼の体力が2倍。福豆も2倍',hp:2,pts:2},
+ {n:'豆の雨の日',d:'必殺のゲージが3倍たまる',ult:3},
+ {n:'だるま市',d:'身代わりだるまが2つ多い',dar:2}];
+/* 段位。無限まめまきの一番高いLvで決まる */
+const DAN=[[10,'見習い'],[20,'初段'],[30,'二段'],[40,'三段'],[50,'四段'],[60,'五段'],[80,'六段'],[100,'七段'],[120,'八段'],[150,'九段'],[200,'名人']];
+/* 見た目。年豆で買う。強さは変わらない */
+const LOOKS=[
+ {id:'h0',k:'hero',n:'青の法被',c:0,col:['#2a62c8','#1d4798']},{id:'h1',k:'hero',n:'赤の法被',c:2,col:['#d8303a','#9a1a28']},{id:'h2',k:'hero',n:'緑の法被',c:2,col:['#3a9a4a','#226a34']},
+ {id:'h3',k:'hero',n:'紫の法被',c:3,col:['#8a4ac8','#5a2a8a']},{id:'h4',k:'hero',n:'黒の法被',c:3,col:['#3a3448','#1f1a2e']},{id:'h5',k:'hero',n:'金の法被',c:8,col:['#f0b82a','#b87a10']},
+ {id:'f0',k:'fence',n:'青竹',c:0,col:['#5d8f3e','#a6cf62','#3a6630','#d6e89a']},{id:'f1',k:'fence',n:'白竹',c:2,col:['#d8d0b8','#fff8e8','#a89e88','#ffffff']},
+ {id:'f2',k:'fence',n:'黒竹',c:3,col:['#3a3440','#6a6070','#1f1a24','#8a8098']},{id:'f3',k:'fence',n:'金竹',c:8,col:['#d8a020','#ffe070','#9a6a10','#fff4b0']}];
 /* 鬼。from=出はじめる波 cost=波の予算をいくつ使うか tip=初めて出る波に出す一言。from の小さい順に並べる */
 const ONI={
  kid:{name:'子鬼',hp:12,spd:23,dmg:2,pts:5,cost:1,from:1,s:.62,horns:1,col:['#ff8a6b','#cc4f43','#ffc4a5'],hair:'#6a2c22'},
@@ -566,10 +622,10 @@ function drawShip(){const p=new Pix(126,92),GL='#ffd23f';
   for(let i=0;i<10;i++)p.ell(8+i*12,85+(i%2)*2,10,5.5,i%2?'#ffe9c8':'#ffffff');
   return p.canvas()}
 /* ---------- 豆をまく子 ---------- */
-function drawHero(f){
+function drawHero(f,hc=['#2a62c8','#1d4798']){
   const p=new Pix(28,36),y=f===1?1:0;
   const k=f===2?2:f===3?-2:0;p.rect(9-k,29,4,5,'#2b2f52').rect(15+k,29,4,5,'#22264a').rect(8-k,33,6,2,'#c8102e').rect(15+k,33,6,2,'#a00d25');
-  p.rect(8,20+y,13,10-y,'#2a62c8').rect(8,20+y,3,10-y,'#1d4798').rect(8,28,13,2,'#fff').rect(10,28,2,2,'#1d4798').rect(14,28,2,2,'#1d4798').rect(18,28,2,2,'#1d4798');
+  p.rect(8,20+y,13,10-y,hc[0]).rect(8,20+y,3,10-y,hc[1]).rect(8,28,13,2,'#fff').rect(10,28,2,2,hc[1]).rect(14,28,2,2,hc[1]).rect(18,28,2,2,hc[1]);
   p.rect(14,20+y,2,8,'#fff').rect(8,25+y,13,2,'#e23a2e');
   p.ell(14,11.5+y,10,9.5,'#3a2020').ell(15.5,12.5+y,8.2,7.5,SKIN).rect(5,5+y,19,4,'#3a2020').rect(9,9+y,3,3,'#3a2020').rect(16,9+y,3,1,'#3a2020').rect(21,9+y,2,2,'#3a2020');
   p.rect(5,6+y,19,3,'#fff').rect(5,8+y,19,1,'#d5dbe8').ell(17,7.5+y,1.8,1.8,'#e23a2e').rect(2,7+y,3,2,'#fff').rect(1,9+y,3,4,'#fff');
@@ -1010,7 +1066,8 @@ const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
 const WP=Object.fromEntries(WEAPONS.map(w=>[w.id,w])),BP=Object.fromEntries(BEANS.map(b=>[b.id,b])),SP=Object.fromEntries(SUPPORTS.map(s=>[s.id,s]));
 const R=Math.random,TAU=Math.PI*2,hypot=Math.hypot,clamp=(v,a,b)=>v<a?a:v>b?b:v,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KEY='mamemaki-save-1';
-const fresh=()=>({pts:0,wave:1,best:0,kills:0,w:{hand:1},b:['soy'],bean:'soy',sup:{},bl:{},sets:[],sort:'',hp:100,cur:'hand',belt:['hand'],t:0,ver:0,inf:{},infS:{},away:{},asc:{n:0,all:0,toshi:0,mame:0,last:0,yr:0,mile:{},up:{}}});
+const fresh=()=>({pts:0,wave:1,best:0,kills:0,w:{hand:1},b:['soy'],bean:'soy',sup:{},bl:{},sets:[],sort:'',hp:100,cur:'hand',belt:['hand'],t:0,ver:0,inf:{},infS:{},away:{},asc:{n:0,all:0,toshi:0,mame:0,last:0,yr:0,mile:{},up:{},sb:'',sbw:{},lim:{}},
+  zk:{},wk:{},ach:{},blog:{},reb:{},daily:{d:'',t:0,L:0,n:0,g:0},look:{own:{},hero:'',fence:''},bean2:'',usu:0,evo:{}});
 const SETS=5,BELT=10,belt=()=>S.belt.filter(k=>WP[k]&&S.w[k]).slice(0,BELT).map(k=>WP[k]),
   beltIds=()=>belt().map(w=>w.id),setBelt=ids=>{S.belt=[...ids,...S.belt.filter(k=>!WP[k])];if(!ids.includes(G.cur))G.cur=ids[ids.length-1]},
   store=()=>WEAPONS.filter(w=>S.w[w.id]&&!S.belt.includes(w.id));
@@ -1020,14 +1077,36 @@ let S=fresh();
 /* ----- 年越し ----- bu=ご利益のLv  ascGain=いま年越しするともらえる年豆  ascK=年による威力と福豆の倍率
    gain … 福豆はすべてここから入れる（生涯の福豆 S.asc.all も一緒に増える） */
 const BL=Object.fromEntries(BLESS.map(b=>[b.id,b])),bu=id=>S.asc.up[id]||0,toshiOf=a=>Math.floor(Math.cbrt(Math.max(0,a)/ASCK)+1e-9),
-  ascGain=()=>Math.max(0,toshiOf(S.asc.all)-S.asc.toshi),ascPer=()=>bu('toshi')?3:2,ascK=()=>1+ascPer()/100*S.asc.toshi,
-  fukuK=()=>okMul()*ascK()*(1+.1*bu('fuku')),cutW=()=>1-.06*bu('mekiki'),cutS=()=>1-.06*bu('kuchi'),r5=v=>Math.max(5,Math.round(v/5)*5),
+  ascGain=()=>Math.max(0,toshiOf(S.asc.all)-S.asc.toshi),ascPer=()=>2+bu('toshi')+bu('toshi3'),ascK=()=>(1+ascPer()/100*S.asc.toshi)*(1+.05*sbN()),
+  fukuK=()=>okMul()*ascK()*(1+.1*bu('fuku'))*(1+.15*bu('fuku2'))*eto('fuku')*(1+.01*zkG)*(G.inf&&G.inf.day&&G.inf.day.pts||1),cutW=()=>1-.06*bu('mekiki'),cutS=()=>1-.06*bu('kuchi'),r5=v=>Math.max(5,Math.round(v/5)*5),
   wPrice=w=>w.price?r5(w.price*cutW()):0,bPrice=b=>b.price?r5(b.price*cutS()):0,
-  gain=p=>{S.pts+=p;S.asc.all+=p;S.asc.yr+=p},waveRew=n=>Math.round((30+12*n)*fukuK()*(1+.25*sl('neko'))*(1+.4*bu('ooiri'))),
+  gain=p=>{S.pts+=p;S.asc.all+=p;S.asc.yr+=p},waveRew=n=>Math.round((30+12*n)*fukuK()*(1+.25*sl('neko'))*(1+.4*bu('ooiri'))*eto('rew')),
   canAsc=()=>S.wave>ASCW&&ascGain()>0,nextToshi=()=>Math.ceil(ASCK*Math.pow(toshiOf(S.asc.all)+1,3)-S.asc.all);
+/* ----- やりこみ ----- eto=その年の干支の倍率  sbN=達成したしばりの数  limSt=限界突破の段  wkK=熟練の威力  dk=今日の節分の倍率  zkG=図鑑で金の鬼の数 */
+let zkG=0;
+const etoOf=n=>n>0?ETO[(n-1)%12]:null,eto=k=>S.asc.n>0&&ETO[(S.asc.n-1)%12].k[k]||1,
+  sbN=()=>Object.keys(S.asc.sbw||{}).length,sbOf=id=>SHIBARI.find(x=>x.id===id),
+  sbNo=(a,id)=>{const s=S.asc.sb;return!!s&&((s==='hand'&&a==='buyw'&&id!=='hand')||(s==='soy'&&(a==='buyb'||a==='usu'))||(s==='nofence'&&a==='sup'&&/^(fence|wall|daiku|iwashi|daruma)$/.test(id))||(s==='nopet'&&a==='sup'&&!!PET[id]))},
+  limSt=id=>Math.min(3,(S.asc.lim||{})[id]||0),limCost=id=>(id==='hand'?[2,4,8]:[3,6,10])[limSt(id)],
+  canLim=id=>limSt(id)<3&&(id==='hand'||limSt(id)<limSt('hand')),
+  wkR=id=>{const n=S.wk[id]||0;return n>=1e4?3:n>=1e3?2:n>=100?1:0},wkK=id=>[1,1.03,1.06,1.1][wkR(id)],WKM=['','慣','熟','極'],
+  danOf=L=>{let r='';for(const[l,n]of DAN)if(L>=l)r=n;return r},infTop=()=>Math.max(S.inf.L||0,S.infS.L||0),
+  waveName=n=>n>LAST?'裏 第'+(n-LAST)+'波':'第'+n+'波',
+  today=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())},
+  dayRule=()=>{let h=7;for(const c of today())h=(h*31+c.charCodeAt(0))%100003;return DAILY[h%DAILY.length]},
+  dk=k=>G.inf&&G.inf.day&&G.inf.day[k]||1,
+  EVO={shiba:'狛犬のマメ',kiji:'鳳凰のケンタ',saru:'斉天大聖モン吉'},evoK=id=>S.evo[id]?2.5:1,evoCost=id=>r5(supAt(SP[id],49)*3*cutS());
 const G={mode:'title',en:[],bul:[],eb:[],fx:[],pop:[],zone:[],dead:[],q:[],t:0,wt:0,cur:'hand',combo:0,comboT:0,ult:0,ultT:0,shake:0,hurt:0,endT:0,say:0,aim:{x:250,y:170},down:false,st:{},hx:44,hy:190,walk:0,manual:false,lock:null,pets:[],fences:[],daruma:0,inf:null,theme:-1,bg:null,sats:[],fires:[],mines:[],vines:[],drops:[],meteors:[],drones:[],tanks:[],holes:[],lines:[],cibs:[],hawks:[],smokes:[],mega:null,beam:0,spin:0,throwT:0};
 for(const w of WEAPONS)G.st[w.id]={cd:0,rl:0,ammo:w.mag,idle:0};
-const maxHp=()=>100+30*(S.sup.wall||0),bean=()=>S.bean==='niji'&&nijiLv()>1?nijiAt(nijiLv()):BP[S.bean],lv=id=>S.w[id]||1;
+const maxHp=()=>Math.round((100+30*(S.sup.wall||0))*eto('hp')),bean0=()=>S.bean==='niji'&&nijiLv()>1?nijiAt(nijiLv()):BP[S.bean],lv=id=>S.w[id]||1;
+/* 合わせ豆。二つめの豆は特別な効果だけが乗る（数で表すものは半分、威力と福豆の倍率は乗らない） */
+let mixC=null;
+const mixOn=()=>S.usu&&S.bean2&&S.bean2!==S.bean&&BP[S.bean2]&&S.b.includes(S.bean2),
+  bean=()=>{const a=bean0();if(!mixOn())return a;if(mixC&&mixC.a===a&&mixC.k===S.bean2)return mixC.v;const b=BP[S.bean2],v={...a};
+    for(const k of['homing','split','burn','zap','vuln'])if(b[k]&&!v[k])v[k]=b[k];
+    for(const k of['crit','double','pop','slow','kick','big','heal'])if(b[k])v[k]=Math.max(v[k]||0,b[k]/2);
+    if(b.boss)v.boss=Math.max(v.boss||1,1+(b.boss-1)/2);if(b.rate)v.rate=(v.rate||1)*(1+(b.rate-1)/2);if(b.reload)v.reload=Math.min(v.reload||1,1-(1-b.reload)/2);
+    mixC={a,k:S.bean2,v};return v};
 /* 虹色の福豆の強化。豆を全種類持っていると強くできる。1Lvごとに威力+1倍、福豆+0.5倍 */
 const NIJIMAX=50,nijiLv=()=>S.bl.niji||1,nijiC0=l=>Math.round(400*Math.pow(1.18,l-1))*100,nijiCost=()=>r5(nijiC0(nijiLv())*cutS()),hasBeans=()=>BEANS.filter(b=>S.b.includes(b.id)).length;
 let nijiC=null;const nijiAt=l=>nijiC&&nijiC.lv===l?nijiC:(nijiC={...BP.niji,lv:l,dmg:BP.niji.dmg+l-1,pts:BP.niji.pts+(l-1)*.5});
@@ -1036,8 +1115,8 @@ function nijiInfo(){const l=nijiLv(),n=hasBeans(),all=n>=BEANS.length,a=nijiAt(l
 const sl=id=>S.sup[id]||0,okAt=l=>1+.15*Math.min(l,5)+.08*Math.max(0,l-5),okMul=()=>okAt(sl('okame')),wallCut=l=>.08*Math.min(5,Math.floor(l/4))+.05*clamp(Math.floor(l/10)-2,0,3),
   fenceN=l=>Math.min(6,l),darN=l=>l<3?l:3+Math.floor(l/10),darHp=l=>Math.min(1,.5+.011*Math.max(0,l-3));
 /* お供と柊の強さ。Lvで1割ずつ伸び、波と豆の強さも少し乗る */
-const petW=()=>G.inf?Math.min(G.inf.L,40):S.wave,petMul=()=>G.inf?Math.max(1+.06*petW(),hpMul(petW())*.05):(1+.06*petW())*Math.sqrt(bean().dmg||1),packN=l=>l?1+(l>=5)+(l>=10)+(l>=20)+(l>=30)+(l>=40):0,petTop=l=>l>=50?2:1,
-  PET={shiba:l=>(10+14*l)*Math.pow(1.1,l)*petTop(l),kiji:l=>(18+22*l)*Math.pow(1.1,l)*petTop(l),saru:l=>(14+18*l)*Math.pow(1.1,l)*petTop(l)},iwaDmg=l=>G.inf?8*l*Math.max(1+.08*petW(),hpMul(petW())*.2):8*l*Math.pow(1.13,l)*(1+.08*petW())*Math.sqrt(bean().dmg||1),fixHp=()=>Math.max(50,Math.round(maxHp()/2));
+const petW=()=>G.inf?Math.min(G.inf.L,40):S.wave,petMul=()=>(G.inf?Math.max(1+.06*petW(),hpMul(petW())*.05):(1+.06*petW())*Math.sqrt(bean().dmg||1))*eto('pet'),packN=l=>l?1+(l>=5)+(l>=10)+(l>=20)+(l>=30)+(l>=40):0,petTop=l=>l>=50?2:1,
+  PET={shiba:l=>(10+14*l)*Math.pow(1.1,l)*petTop(l)*evoK('shiba'),kiji:l=>(18+22*l)*Math.pow(1.1,l)*petTop(l)*evoK('kiji'),saru:l=>(14+18*l)*Math.pow(1.1,l)*petTop(l)*evoK('saru')},iwaDmg=l=>G.inf?8*l*Math.max(1+.08*petW(),hpMul(petW())*.2):8*l*Math.pow(1.13,l)*(1+.08*petW())*Math.sqrt(bean().dmg||1),fixHp=()=>Math.max(50,Math.round(maxHp()/2));
 function supInfo(id,l){
   if(id==='ult')return ultInfo(l);const mx=SP[id].max,r=Math.round,to=q=>{const a=q(l),b=l<mx?q(l+1):a;return a+(a!==b?' → '+b:'')},nx=a=>{const n=a.find(v=>v[0]>l);return n?'Lv'+n[0]+'で'+n[1]:l>=mx?'これ以上ない仕上がり！':''};
   const[a,b]={wall:()=>['福の上限 '+to(x=>100+30*x),nx([4,8,12,16,20,30,40,50].map(v=>[v,'受ける傷が'+Math.round(wallCut(v)*100)+'%減る']))],
@@ -1053,7 +1132,7 @@ function supInfo(id,l){
   return'<div class="st up"><span>'+a+'</span>'+(b?'<span class="pk">'+b+'</span>':'')+'</div>'}
 /* 武器の強化。1Lvごとに威力+30%、装填時間-7%。Lv5・10・15で特別な効果 */
 /* 手投げだけは別格。Lv30まで上がり、Lv15からは1Lvごとに威力1.37倍。Lv27から全武器で一番強くなる */
-const MAXLV=40,HANDMAX=50,maxLv=id=>id==='hand'?HANDMAX:MAXLV,handN=l=>l>=50?8:l>=40?6:l>=30?5:l>=20?3:l>=5?2:1,handPc=l=>l>=35?999:l>=20?5:l>=10?3:1,
+const MAXLV=40,HANDMAX=50,maxLv=id=>(id==='hand'?HANDMAX:MAXLV)+5*limSt(id),handN=l=>l>=50?8:l>=40?6:l>=30?5:l>=20?3:l>=5?2:1,handPc=l=>l>=35?999:l>=20?5:l>=10?3:1,
   wName=w=>w.id!=='hand'?w.name:lv('hand')>=50?'豆まき大明神':lv('hand')>=30?'豆神の手':lv('hand')>=20?'達人の手投げ':lv('hand')>=10?'名人の手投げ':w.name;
 const BULLET={throw:1,gun:1,lob:1,rocket:1,boomer:1};
 /* 恵方巻の大きさ。Lv1 で 38x20、Lv18 で 174x57、Lv40 で 262x79 ドット */
@@ -1106,7 +1185,7 @@ const FASTRE={cibs:1,hawk:1},reMul=id=>(FASTRE[id]?Math.max(.12,Math.pow(.947,lv
   blastOf=(id,l=lv(id))=>(WP[id].blast||0)*(l>=5?1.15:1)*(l>=10?1.15:1)*(GROW[id]&&GROW[id].k==='blast'?grow(id,l):1),
   extra=id=>BULLET[WP[id].type]?(lv(id)>=15?1:0)+(lv(id)>=30?1:0):0;
 function perk(w,l){if(w.id==='hand'){const n=[[5,'二粒いっぺんに投げる'],[10,'豆が鬼を三体まで貫く'],[15,'豆が当たると弾ける'],[20,'三粒になって鬼を追い、五体まで貫く'],[25,'豆が燃え上がる'],[30,'「豆神の手」に目覚める'],[35,'盾も鎧も鬼も、すべて貫く「貫通豆」になる'],[40,'六粒いっぺんに投げる'],[50,'「豆まき大明神」になる']].find(v=>v[0]>l);return n?'Lv'+n[0]+'で'+n[1]:'豆の神、ここに降臨。'}
-  const n=[5,10,15,20,30,40].find(v=>v>l);if(n>15)return'Lv'+n+'で'+(n===20?(w.mag?'装弾数2倍、':'')+'装填がさらに2割短くなる':n===30?(BULLET[w.type]?'同時発射がさらに増える':'威力さらに1.5倍'):'威力2倍');if(!n)return'すべての力を引き出した！';
+  const n=[5,10,15,20,30,40].find(v=>v>l);if(!n&&l<maxLv(w.id))return'限界突破！ 1Lvごとに威力1.12倍';if(n>15)return'Lv'+n+'で'+(n===20?(w.mag?'装弾数2倍、':'')+'装填がさらに2割短くなる':n===30?(BULLET[w.type]?'同時発射がさらに増える':'威力さらに1.5倍'):'威力2倍');if(!n)return'すべての力を引き出した！';
   return'Lv'+n+'で'+(n===5?(w.mag?'装弾数1.5倍':w.blast?'範囲が広がる':'威力さらに1.2倍'):n===10?(w.blast?'範囲がさらに広がる':BULLET[w.type]?'鬼をもう一体貫く':'威力さらに1.2倍'):(BULLET[w.type]?'同時発射が増える':'威力さらに1.5倍'))}
 function upInfo(w){const l=S.w[w.id],base=w.mag?w.reload:1/w.rate,show=k=>{S.w[w.id]=k;const r=[Math.round(w.dmg*lvMul(w.id))+(w.id==='hand'&&handN(k)>1?'×'+handN(k)+'粒':''),(base*reMul(w.id)).toFixed(2)];S.w[w.id]=l;return r},a=show(l),b=l<maxLv(w.id)?show(l+1):null;
   return'<div class="st up"><span>威力 '+a[0]+(b?' → '+b[0]:'')+'</span><span>'+'装填 '+a[1]+(b?' → '+b[1]:'')+'秒</span>'+(w.type==='roll'?'<span>長さ '+rollSize(l).len+(b?' → '+rollSize(l+1).len:'')+'</span><span>太さ '+rollSize(l).th+(b?' → '+rollSize(l+1).th:'')+'</span>':'')+growInfo(w)+'<span class="pk">'+perk(w,l)+'</span></div>'}
@@ -1120,7 +1199,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){lsOK=false;return nu
 const parse=j=>{try{const d=JSON.parse(j);return d&&typeof d==='object'&&d.w&&typeof d.w==='object'?d:null}catch(e){return null}};
 const idb=()=>new Promise((ok,ng)=>{const r=indexedDB.open('mamemaki',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error);r.onblocked=()=>ng(Error('blocked'))});
 let dbp=null;const idbDo=async(mode,fn)=>{const db=await(dbp=dbp||idb());return new Promise((ok,ng)=>{const t=db.transaction('s',mode),q=fn(t.objectStore('s'));t.oncomplete=()=>{idOK=true;ok(q.result)};t.onerror=t.onabort=()=>ng(t.error)})};
-function save(){S.cur=G.cur;S.t=lastSave=Date.now();S.ver=SAVEVER;if(G.inf)recInf();const j=JSON.stringify(G.inf?{...S,hp:G.inf.hp0}:S);memSave=j;lsSet(KEY,j);idbDo('readwrite',s=>s.put(j,'save')).catch(()=>{dbp=null})}
+function save(){if(G.mode!=='title')checkAch();S.cur=G.cur;S.t=lastSave=Date.now();S.ver=SAVEVER;if(G.inf)recInf();const j=JSON.stringify(G.inf?{...S,hp:G.inf.hp0}:G.reb?{...S,wave:G.reb.w0,hp:G.reb.hp0}:S);memSave=j;lsSet(KEY,j);idbDo('readwrite',s=>s.put(j,'save')).catch(()=>{dbp=null})}
 const autosave=()=>{if(G.mode!=='title')save()};
 const readSave=()=>parse(lsGet(KEY))||parse(memSave)||parse(lsGet(BAK));
 /* 読みこんだデータを整える。数値は範囲におさめ、足りない項目は最初の値で補う */
@@ -1129,7 +1208,7 @@ function tidy(d){
   const o={...f,...d};
   o.pts=num(d.pts,0,1e12,0);o.wave=num(d.wave,1,9999,1);o.best=num(d.best,0,9999,o.wave);o.kills=num(d.kills,0,1e9,0);o.t=num(d.t,0,9e15,0);o.hp=typeof d.hp==='number'&&isFinite(d.hp)?clamp(d.hp,0,1e6):f.hp;
   const pick=(src,mx)=>Object.fromEntries(Object.entries(src&&typeof src==='object'?src:{}).filter(([k,v])=>/^\w+$/.test(k)&&typeof v==='number'&&v>0).map(([k,v])=>[k,num(v,0,mx(k),0)]));
-  o.w=pick(d.w,k=>WP[k]?maxLv(k):99);o.w.hand=o.w.hand||1;o.sup=pick(d.sup,k=>SP[k]&&SP[k].max||99);
+  const lm=d.asc&&typeof d.asc.lim==='object'&&d.asc.lim||{};o.w=pick(d.w,k=>WP[k]?(k==='hand'?HANDMAX:MAXLV)+5*clamp(Math.floor(+lm[k]||0),0,3):99);o.w.hand=o.w.hand||1;o.sup=pick(d.sup,k=>SP[k]&&SP[k].max||99);
   o.b=arr(d.b);if(!o.b.includes('soy'))o.b.unshift('soy');o.bean=o.b.includes(d.bean)&&BP[d.bean]?d.bean:'soy';
   o.belt=arr(d.belt).filter(k=>o.w[k]);if(!o.belt.some(k=>WP[k]))o.belt=WEAPONS.filter(w=>o.w[w.id]).slice(-BELT).map(w=>w.id);
   // 無限まめまきの記録（inf はふだん、infS はスーパー豆まき）
@@ -1142,12 +1221,19 @@ function tidy(d){
   if(!a)o.asc.all=Math.min(1e15,Math.floor(worth(o)));
   // その年の稼ぎ（近道用）。まだ年越ししたことがなければ、生涯の福豆がそのまま今年の稼ぎ
   if(!(a&&typeof a.yr==='number'))o.asc.yr=o.asc.n?0:o.asc.all;
+  // やりこみ
+  o.asc.sb=a&&sbOf(a.sb)?a.sb:'';o.asc.sbw=pick(a&&a.sbw,()=>1);o.asc.lim=pick(a&&a.lim,()=>3);
+  o.zk=pick(d.zk,()=>1e12);o.wk=pick(d.wk,()=>1e12);o.ach=pick(d.ach,()=>1);o.blog=pick(d.blog,()=>1e6);
+  o.reb=Object.fromEntries(Object.entries(d.reb&&typeof d.reb==='object'?d.reb:{}).filter(([k,v])=>/^\d{1,3}$/.test(k)&&v&&typeof v==='object').map(([k,v])=>[k,{s:num(v.s,0,5,0),t:num(v.t,0,1e6,0)}]));
+  const dy=d.daily&&typeof d.daily==='object'?d.daily:{};o.daily={d:typeof dy.d==='string'?dy.d.slice(0,10):'',t:num(dy.t,0,1e7,0),L:num(dy.L,0,1e5,0),n:num(dy.n,0,1e6,0),g:num(dy.g,0,1,0)};
+  const lk=d.look&&typeof d.look==='object'?d.look:{},okL=(id,k)=>LOOKS.some(x=>x.id===id&&x.k===k)?id:'';o.look={own:pick(lk.own,()=>1),hero:okL(lk.hero,'hero'),fence:okL(lk.fence,'fence')};
+  o.usu=d.usu?1:0;o.bean2=o.b.includes(d.bean2)&&BP[d.bean2]?d.bean2:'';o.evo=pick(d.evo,()=>1);
   o.cur=typeof d.cur==='string'?d.cur:'hand';return o}
 /* 持ちものを福豆に直すといくらか（前のデータの見積もり用。値引きなしの値段で数える） */
 function worth(o){let v=o.pts||0;for(const w of WEAPONS){const L=o.w[w.id];if(!L)continue;v+=w.price;for(let l=1;l<L;l++)v+=upCostAt(w,l)}
   for(const id of o.b)if(BP[id])v+=BP[id].price;for(let l=1;l<(o.bl.niji||1);l++)v+=nijiC0(l);
   for(const s of SUPPORTS)if(s.id!=='fix')for(let l=0;l<(o.sup[s.id]||0);l++)v+=supAt(s,l);return v}
-function load(d){d=d||readSave();if(!d)return false;S=tidy(d);const b=belt();G.cur=b.some(w=>w.id===S.cur)?S.cur:b[b.length-1].id;S.hp=Math.min(S.hp,maxHp());return true}
+function load(d){d=d||readSave();if(!d)return false;S=tidy(d);zkG=Object.values(S.zk).filter(v=>v>=1e3).length;mixC=null;const b=belt();G.cur=b.some(w=>w.id===S.cur)?S.cur:b[b.length-1].id;S.hp=Math.min(S.hp,maxHp());return true}
 /* IndexedDB のほうが新しければ、そちらを使う */
 async function recover(){try{const d=parse(await idbDo('readonly',s=>s.get('save'))),c=readSave();if(d&&(!c||(d.t||0)>(c.t||0))&&G.mode==='title'&&!$('card').classList.contains('on')){memSave=JSON.stringify(d);lsSet(KEY,memSave);toTitle()}}catch(e){dbp=null}}
 /* 引きつぎコード */
@@ -1238,7 +1324,7 @@ function genWave(n){
   const gap=Math.max(.42,2.1-.1*n)*(n%5===0?1.8:1);
   while(budget>0){let id=pick(ids);if(R()<.3)id=ids[ids.length-1-Math.floor(R()*Math.min(2,ids.length))];if(ONI[id].cost>budget+1)id='kid';
     const cnt=id==='kid'?2+Math.floor(R()*2):1;for(let i=0;i<cnt;i++)q.push({t:t+i*.35,id});budget-=ONI[id].cost*cnt;t+=gap*(.6+R()*.8)}
-  if(n>=3&&n%5!==0&&R()<.45+.05*sl('neko'))for(let i=0;i<1+(sl('neko')>=20)+(sl('neko')>=40);i++)q.push({t:t*(.5-i*.15),id:'gld'});
+  if(n>=3&&n%5!==0&&R()<(.45+.05*sl('neko'))*eto('gold'))for(let i=0;i<1+(sl('neko')>=20)+(sl('neko')>=40);i++)q.push({t:t*(.5-i*.15),id:'gld'});
   return q.sort((a,b)=>a.t-b.t)}
 /* 鬼の体力の伸び。ストーリーは200波かけてゆるやかに、無限まめまきは急に */
 /* 後半の上乗せ。ストーリーの40波より先だけに効く（無限まめまきは別の伸び方）
@@ -1246,14 +1332,16 @@ function genWave(n){
 const late=(n,from)=>G.inf?0:Math.max(0,n-from),lateHp=n=>1+.7*Math.min(50,late(n,40))+.2*late(n,90),holdMax=()=>G.inf||S.wave<=40?1e9:clamp(6-late(S.wave,40)*.025,2,6);
 const hpMul=n=>n<=20?1+.13*(n-1)+.017*(n-1)**2:lateHp(n)*9.6*(G.inf?(1+.16*(n-20))*Math.pow(1.08,n-20):(1+.3*(n-20))*Math.pow(1.036,n-20)*clamp(1+(n-28)*.08,1,4.4)),
   bossK=(d,n)=>G.inf?(n>50?Math.pow(6,Math.floor((n-1)/50)):1):n<=20?1:clamp(400+(n-20)*90,400,4500)*hpMul(n)*Math.pow(lateHp(n),-.5)*(bossOf(Math.max(5,Math.floor(n/5)*5)).length>1?.58:1)*(n===LAST?1.25:1)/d.hp;
-function spawn(id,x,y){const d=ONI[id],a=oniArt(id),n=wv(),k=G.mode==='title'?1:d.boss?bossK(d,n):hpMul(n)*(G.inf&&n>50?Math.pow(1.06,n-50):1);
+function spawn(id,x,y){const d=ONI[id],a=oniArt(id),n=wv(),k=(G.mode==='title'?1:d.boss?bossK(d,n)*(G.reb?G.reb.k:1):hpMul(n)*(G.inf&&n>50?Math.pow(1.06,n-50):1))*(G.mode==='title'?1:dk('hp'));
   const top=GY+30,bot=H-8;
-  const e={id,d,a,x:x??W+a.w*.4,y:y??(d.boss?H*.62+(d.oy??20):top+R()*(bot-top)),hp:d.hp*k,max:d.hp*k,lid:(d.lid||0)*k,spd:d.spd*(.9+R()*.2)*(d.boss?1:(Math.min(G.inf?2.6:1.9,1+.015*(n-1))+.006*late(n,45)))*clamp(W/360,.62,2.1)*(G.inf&&!d.thief&&rushK()?1.6:1),an:R()*4,at:1,sk:3,sm:5,slow:0,burn:0,fl:0,kb:0,bt:0,out:false};
+  const e={id,d,a,x:x??W+a.w*.4,y:y??(d.boss?H*.62+(d.oy??20):top+R()*(bot-top)),hp:d.hp*k,max:d.hp*k,lid:(d.lid||0)*k,spd:d.spd*(.9+R()*.2)*(d.boss?1:(Math.min(G.inf?2.6:1.9,1+.015*(n-1))+.006*late(n,45)))*clamp(W/360,.62,2.1)*(G.inf&&!d.thief&&rushK()?1.6:1)*(G.mode==='title'?1:eto('spd')*dk('spd')),an:R()*4,at:1,sk:3,sm:5,slow:0,burn:0,fl:0,kb:0,bt:0,out:false};
   e.y=Math.min(e.y,H-6);G.en.push(e);return e}
-function setTheme(i){const k=i+'/'+W+'x'+H;if(G.theme!==k){G.theme=k;G.ti=i;G.bg=drawBG(i)}}
-function startWave(n){S.wave=n;G.all0=S.asc.all;S.best=Math.max(S.best,n);clearField();setTheme(stageOf(n));G.q=genWave(n);G.wt=0;G.endT=0;G.daruma=darN(sl('daruma'));syncFences(true);G.mode='play';closeAll();save();lsSet(BAK,memSave);refresh();
+function setTheme(i,u=G.ura){G.ura=u;const k=i+'/'+W+'x'+H+(u?'u':'');if(G.theme!==k){G.theme=k;G.ti=i;G.bg=drawBG(i);if(u)G.bg=nightOf(G.bg)}}
+/* 裏の波は、背景に夜の色を重ねる */
+function nightOf(c){const m=document.createElement('canvas');m.width=c.width;m.height=c.height;const g=m.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='multiply';g.fillStyle='#6a5ab0';g.fillRect(0,0,m.width,m.height);g.globalCompositeOperation='source-over';g.globalAlpha=.12;g.fillStyle='#ff3a6a';g.fillRect(0,0,m.width,m.height);return m}
+function startWave(n){S.wave=n;G.all0=S.asc.all;S.best=Math.max(S.best,n);clearField();setTheme(stageOf(n),n>LAST);G.q=genWave(n);G.wt=0;G.endT=0;G.daruma=darN(sl('daruma'));syncFences(true);G.mode='play';closeAll();save();lsSet(BAK,memSave);refresh();
   const nw=n>1&&Object.values(ONI).find(d=>d.cost&&d.from===n&&d.tip);
-  banner('第'+n+'波'+(n%5===0?'<br><small>大物の気配…！</small>':n===1||stageOf(n)!==stageOf(n-1)?'<br><small>'+THEMES[G.ti].name+'</small>':'')+(nw?'<br><small>新しい鬼「'+nw.name+'」<br>'+nw.tip+'</small>':''));G.say=1.6}
+  banner(waveName(n)+(n%5===0?'<br><small>大物の気配…！</small>':n===1||stageOf(n)!==stageOf(n-1)?'<br><small>'+THEMES[G.ti].name+'</small>':'')+(nw?'<br><small>新しい鬼「'+nw.name+'」<br>'+nw.tip+'</small>':''));G.say=1.6}
 /* ----- 無限まめまき -----
    波の区切りなしに鬼が出続ける。出る間隔は、ふだんの同じ強さの波の半分以下。
    Lv は時間と退治した数で上がる。5Lvごとに大物が出て、舞台が移る */
@@ -1266,34 +1354,40 @@ const SUPLV=[10,20,30,40,50,60,70,80,90,100,150,200,0],
   supK=()=>G.inf&&G.inf.x&&G.inf.L<G.inf.x?1:0,RUSH=50,rushK=()=>supK()&&G.inf.L<RUSH?1:0,supTxt=x=>x&&x<1e9?'Lv'+x+'まで':'ずっと';
 function infCard(){card('<h2>無限まめまき</h2><p>どこまで耐えられるか。豆武器も守りも今のまま。</p><button class="px sw" data-a="infsw" aria-pressed="false"><span>スーパー豆まきモード</span><i>OFF</i></button>'+
   '<div class="swl"><span>続くのは</span><button class="px" data-a="inflv" data-id="-1" aria-label="短くする">－</button><b></b><button class="px" data-a="inflv" data-id="1" aria-label="長くする">＋</button></div><p class="swn"></p><p class="swn swr"></p>'+
-  '<div class="row"><button class="px go" data-a="inf" data-f>はじめる</button><button class="px" data-a="home">もどる</button></div>');infUI()}
+  '<div class="row"><button class="px go" data-a="inf" data-f>はじめる</button><button class="px" data-a="home">もどる</button></div>'+
+  (r=>{const D=S.daily,on=D.d===today();return'<p class="swn" style="margin-top:8px">今日の節分「'+r.n+'」　'+r.d+'<br>今日の記録　'+(on&&D.t?mmss(D.t)+'　Lv'+D.L:'まだなし')+(on&&D.g?'　ごほうび受けとり済み':'　Lv15でごほうび')+'</p><div class="row"><button class="px ny" data-a="day">今日の節分</button></div>'})(dayRule())+
+  (infTop()>=10?'<p class="swn">段位　'+danOf(infTop())+'（一番高いLv '+infTop()+'）</p>':''));infUI()}
 function infUI(){const c=$('card'),b=c.querySelector('.sw');if(!b)return;const on=superOn(),v=supLv(),i=SUPLV.indexOf(v),[mn,mx]=c.querySelectorAll('.swl .px');
   b.setAttribute('aria-pressed',on);b.querySelector('i').textContent=on?'ON':'OFF';c.querySelector('.swl').classList.toggle('off',!on);c.querySelector('.swl b').textContent=supTxt(v);
   mn.setAttribute('aria-disabled',i===0);mx.setAttribute('aria-disabled',i===SUPLV.length-1);
   c.querySelector('.swn').textContent=(on?'':'ONにすると、')+(v&&v<=RUSH?'Lv'+v+'までは鬼が速く、どっと押しよせて、Lvがぐんぐん上がる':(v?'Lv'+v+'までは':'ずっと')+'鬼がどっと押しよせて、Lvがぐんぐん上がる。Lv'+RUSH+'までは鬼も速い');
   const r=S[recK(on)]||{};c.querySelector('.swr').textContent=(on?'スーパー豆まき':'ふだん')+'の最高記録　'+(r.t?mmss(r.t)+'　Lv'+r.L:'まだなし')}
 const infGap=L=>Math.max(.42,2.1-.1*L)*.45,mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-function startInf(){
-  const hp0=S.hp>0?S.hp:maxHp();clearField();G.inf={L:1,t:0,p:0,k:S.kills,k0:S.kills,p0:S.pts,gap:.4,gold:18,hp0,fix:0,x:superOn()?supLv()||Infinity:0};G.inf.best={...S[recK(G.inf.x)]};
-  S.hp=maxHp();G.ult=0;G.wt=0;G.endT=0;G.q=[];G.pets=[];G.daruma=darN(sl('daruma'));setTheme(0);syncFences(true);G.mode='play';closeAll();buildSlots();save();refresh();banner(G.inf.x?'スーパー豆まき<br><small>'+supTxt(G.inf.x)+'、鬼がどっと押しよせる！</small>':'無限まめまき<br><small>どこまで耐えられるか</small>');G.say=1.6}
+function startInf(day){
+  const hp0=S.hp>0?S.hp:maxHp(),dr=day?dayRule():null;clearField();if(dr&&S.daily.d!==today())S.daily={d:today(),t:0,L:0,n:S.daily.n+1,g:0};
+  G.inf={L:1,t:0,p:0,k:S.kills,k0:S.kills,p0:S.pts,gap:.4,gold:18,hp0,fix:0,x:!dr&&superOn()?supLv()||Infinity:0,day:dr};G.inf.best={...(dr?S.daily:S[recK(G.inf.x)])};
+  S.hp=maxHp();G.ult=0;G.wt=0;G.endT=0;G.q=[];G.pets=[];G.daruma=darN(sl('daruma'))+(dr&&dr.dar||0);setTheme(0,false);syncFences(true);G.mode='play';closeAll();buildSlots();save();refresh();banner(dr?'今日の節分<br><small>「'+dr.n+'」'+dr.d+'</small>':G.inf.x?'スーパー豆まき<br><small>'+supTxt(G.inf.x)+'、鬼がどっと押しよせる！</small>':'無限まめまき<br><small>どこまで耐えられるか</small>');G.say=1.6}
 const recK=x=>x?'infS':'inf';
-function recInf(){const I=G.inf,q=recK(I.x),b=S[q]||{};S[q]={t:Math.max(b.t||0,Math.floor(I.t)),L:Math.max(b.L||0,I.L),k:Math.max(b.k||0,S.kills-I.k0)}}
+function recInf(){const I=G.inf;if(I.day){const D=S.daily;if(D.d===today()){D.t=Math.max(D.t,Math.floor(I.t));D.L=Math.max(D.L,I.L)}return}const q=recK(I.x),b=S[q]||{};S[q]={t:Math.max(b.t||0,Math.floor(I.t)),L:Math.max(b.L||0,I.L),k:Math.max(b.k||0,S.kills-I.k0)}}
 function endInf(){if(!G.inf)return;recInf();S.hp=Math.min(G.inf.hp0,maxHp());G.inf=null}
 function stepInf(dt){
   const I=G.inf,sk=supK();I.t+=dt;I.p+=(dt/13+(S.kills-I.k)*.018)*(1+sk);I.k=S.kills;
   if(I.p>=1){I.p=Math.min(I.p-1,.9);I.L++;const fin=I.L===I.x?'<br>スーパー豆まきはここまで':I.x>RUSH&&I.L===RUSH?'<br>鬼の足がもとにもどった':'';
-    if(I.L%5===0){if(G.en.filter(e=>e.d.boss).length<2)for(const id of BOSS[(I.L/5-1)%BOSS.length])spawn(id);banner('Lv'+I.L+'<br><small>大物の気配…！'+fin+'</small>')}
+    const be=I.day&&I.day.boss||5;if(I.day&&I.L>=15&&today()===S.daily.d&&!S.daily.g)dayGift();
+    if(I.L%be===0&&I.L%5===1){setTheme(Math.floor((I.L-1)/5)%THEMES.length);if(I.L%10===1)syncFences(true)}
+    if(I.L%be===0){if(G.en.filter(e=>e.d.boss).length<2)for(const id of BOSS[(Math.floor(I.L/be)-1)%BOSS.length])spawn(id);banner('Lv'+I.L+'<br><small>大物の気配…！'+fin+'</small>')}
     else if(I.L%5===1){setTheme(Math.floor((I.L-1)/5)%THEMES.length);if(I.L%10===1)syncFences(true);banner('Lv'+I.L+'<br><small>'+THEMES[G.ti].name+fin+'</small>')}
     else if(fin)banner('Lv'+I.L+'<br><small>'+fin.slice(4)+'</small>')}
-  if((I.gold-=dt)<=0){I.gold=20+R()*15;spawn('gld')}
+  if((I.gold-=dt)<=0){I.gold=(20+R()*15)/eto('gold')/dk('gold');spawn('gld')}
   if((I.gap-=dt)<=0&&G.en.length<INFCAP){
     const ids=Object.keys(ONI).filter(k=>ONI[k].cost&&ONI[k].from<=I.L);let id=ids[Math.floor(R()*ids.length)];if(R()<.35)id=ids[ids.length-1-Math.floor(R()*Math.min(2,ids.length))];
     for(let i=0,n=id==='kid'?2+Math.floor(R()*2):1;i<n;i++)spawn(id,W+16+i*14+R()*10);
-    I.gap=infGap(I.L)*(.6+R()*.8)/(1+2*sk+2*rushK())}
+    I.gap=infGap(I.L)*(.6+R()*.8)/(1+2*sk+2*rushK())*dk('gap')}
 }
+function dayGift(){S.daily.g=1;if(S.asc.n>0){S.asc.mame+=2;toast('今日のごほうび　年豆 +2')}else{const p=waveRew(Math.max(10,S.wave))*3;gain(p);toast('今日のごほうび　福豆 +'+p)}Snd.play('buy')}
 function infOver(){
-  const I=G.inf,b=I.best,nw=Math.floor(I.t)>(b.t||0),k=S.kills-I.k0,p=S.pts-I.p0;endInf();save();
-  card('<h2>'+(nw?'新記録！':'福が逃げた…')+'</h2><dl class="keys"><dt>耐えた時間</dt><dd>'+mmss(I.t)+'</dd><dt>たどりついたLv</dt><dd>'+I.L+'</dd><dt>退治した鬼</dt><dd>'+k+'体</dd><dt>手に入れた福豆</dt><dd>'+Math.max(0,p)+'粒</dd><dt>これまでの最高</dt><dd>'+mmss(S[recK(I.x)].t)+'（Lv'+S[recK(I.x)].L+'）</dd>'+(I.x?'<dt>モード</dt><dd>スーパー豆まき（'+supTxt(I.x)+'）</dd>':'')+'</dl><div class="row"><button class="px go" data-a="inf">もう一度</button><button class="px" data-a="infshop">豆屋へ</button><button class="px" data-a="home">タイトルに戻る</button></div>');refresh()}
+  const I=G.inf,b=I.best,nw=Math.floor(I.t)>(b.t||0),k=S.kills-I.k0,p=S.pts-I.p0;endInf();save();checkAch();const rc=I.day?S.daily:S[recK(I.x)];
+  card('<h2>'+(nw?'新記録！':'福が逃げた…')+'</h2><dl class="keys"><dt>耐えた時間</dt><dd>'+mmss(I.t)+'</dd><dt>たどりついたLv</dt><dd>'+I.L+'</dd><dt>退治した鬼</dt><dd>'+k+'体</dd><dt>手に入れた福豆</dt><dd>'+Math.max(0,p)+'粒</dd><dt>'+(I.day?'今日の最高':'これまでの最高')+'</dt><dd>'+mmss(rc.t)+'（Lv'+rc.L+'）</dd>'+(I.day?'<dt>今日の節分</dt><dd>'+I.day.n+'</dd>':I.x?'<dt>モード</dt><dd>スーパー豆まき（'+supTxt(I.x)+'）</dd>':'')+(!I.day&&infTop()>=10?'<dt>段位</dt><dd>'+danOf(infTop())+'</dd>':'')+'</dl><div class="row"><button class="px go" data-a="'+(I.day?'day':'inf')+'">もう一度</button><button class="px" data-a="infshop">豆屋へ</button><button class="px" data-a="home">タイトルに戻る</button></div>');refresh()}
 function clearField(){G.en=[];G.pop=[];G.bul=[];G.eb=[];G.zone=[];G.dead=[];G.sats=[];for(const k of['fences','fires','mines','vines','drops','meteors','drones','tanks','holes','lines','cibs','hawks','smokes'])G[k]=[];G.mega=G.fuku=G.yarai=null;G.ultT=0;G.combo=0;G.down=false;for(const k in G.st){const s=G.st[k];s.cd=s.rl=0;s.ammo=magOf(k)}}
 
 /* ----- 敵の位置 ----- */
@@ -1310,7 +1404,7 @@ const ultNeed=()=>{const n=wv();return hpMul(n)*(G.inf&&n>50?Math.pow(1.06,n-50)
 /* o.dot=継続ダメージ o.z=豆の特殊効果をのせない o.blast=盾を無視 */
 function hurt(e,dmg,o={}){
   if(e.hp<=0||e.dv>0)return;
-  dmg*=ascK();if(e.grd>0)dmg*=.5;
+  dmg*=ascK()*eto('dmg')*(o.dot?eto('dot'):1);if(e.grd>0)dmg*=.5;
   const bn=bean(),hit=!o.dot&&!o.z;let cr=false;
   if(!o.z){if(e.vul>0)dmg*=1.35;if(bn.boss&&e.d.boss)dmg*=bn.boss}
   if(hit&&bn.crit&&R()<bn.crit){dmg*=3;cr=true}
@@ -1328,10 +1422,11 @@ function kill(e){
   Snd.play('kill');G.dead.push({c:e.a.fr[4],x:e.x,y:e.y-e.a.h/2-(e.d.fly||0),vx:90+R()*80,vy:-130-R()*60,r:0,t:1.2});
   spark(e.x,ey(e),[...bean().col,'#fff'],e.d.boss?50:10);if(e.d.boss){G.shake=10;Snd.play('boom')}
   if(G.mode==='title')return;
+  {const n=S.zk[e.id]=(S.zk[e.id]||0)+1;if(n===1e3)zkG++;S.wk[G.cur]=(S.wk[G.cur]||0)+1;if(G.inf&&!G.inf.day&&e.d.boss)S.blog[e.id]=Math.max(S.blog[e.id]||0,G.inf.L)}
   if(e.d.bomb)boom(e.x,ey(e),42,e.max*.9);
   if(e.d.split)for(let i=0;i<3;i++)spawn('kid',e.x-8+i*10,clamp(e.y-10+i*10,GY+28,H-8));
   if(e.d.halves){e.d.halves.forEach((id,i)=>spawn(id,e.x-4+i*10,clamp(e.y+(i?10:-10),GY+28,H-8)));popTxt(e.x,ey(e)-24,'分かれた','#fff')}
-  G.combo++;G.comboT=2.6;S.kills++;if(bean().heal)S.hp=Math.min(maxHp(),S.hp+bean().heal);
+  G.combo++;G.comboT=2.6;S.kills++;if(G.combo===100)achGet('combo');if(bean().heal)S.hp=Math.min(maxHp(),S.hp+bean().heal);
   const p=Math.round(e.d.pts*(1+.03*(wv()-1))*(1+Math.min(1,(G.combo-1)*.05))*fukuK()*(bean().pts||1)*ultPts()*(G.inf?.25:1)+.49);
   gain(p);popNum(e.x,ey(e)-6,'+'+p,'#ffe23a',1.1)}
 function boom(x,y,r,dmg,o={}){
@@ -1351,9 +1446,9 @@ const hand=()=>({x:G.hx+6,y:G.hy-15});
 function aimA(){const h=hand();return Math.atan2(G.aim.y-h.y,G.aim.x-h.x)}
 function addBul(o){const b={r:2,pierce:1,life:3,g:0,seen:new Set(),k:'bean',...o};if(bean().big&&!b.ghost)b.r+=bean().big;G.bul.push(b)}
 function fire(id){
-  const w=WP[id],s=G.st[id],bn=bean(),h=hand(),a=aimA(),dm=w.dmg*lvMul(id)*(bn.dmg||1);
+  const w=WP[id],s=G.st[id],bn=bean(),h=hand(),a=aimA(),dm=w.dmg*lvMul(id)*(bn.dmg||1)*wkK(id)*dk('dmg');
   if(s.cd>0||s.rl>0)return false;
-  let rate=up(id,'rate',w.rate)*(bn.rate||1);if(w.spin){G.spin=Math.min(1,G.spin+.05);rate*=.25+.75*G.spin}
+  let rate=up(id,'rate',w.rate)*(bn.rate||1)*eto('rate');if(w.spin){G.spin=Math.min(1,G.spin+.05);rate*=.25+.75*G.spin}
   s.cd=1/rate*(w.mag?1:reMul(id));s.max=s.cd;const ex2=extra(id),bl=blastOf(id),pc=lv(id)>=10?1:0;s.idle=0;
   if(w.mag){s.ammo--;if(s.ammo<=0){s.rl=w.reload*(bn.reload||1)*reMul(id);s.rmax=s.rl}}
   if(bn.double&&R()<bn.double){s.cd=Math.min(s.cd,.08);if(w.mag&&s.rl<=0)s.ammo++}
@@ -1388,7 +1483,7 @@ function fire(id){
 const ultMin=()=>clamp(.3-late(S.wave,90)*.001,.2,.3),ultPow=()=>G.inf?clamp(1-(G.inf.L-40)*.015,.25,1):clamp(1-(S.wave-20)*.01,ultMin(),1),ultBossPow=()=>G.inf?ultPow():clamp(1-(S.wave-20)*.02,ultMin(),1);
 /* 鬼の踏んばり。後半の鬼ほど押し返しや吸いこみが効きにくい */
 const heavy=()=>G.inf?1:clamp(1-(S.wave-30)*.008,.2,1);
-const ultLv=()=>S.sup.ult||0,ultE=u=>Math.min(u,15)+Math.max(0,u-15)*.4,ultGain=()=>(1+.12*ultE(ultLv()))*(1+.12*bu('sosi')),ultBoss=u=>.016*(1+.06*ultE(u)),ultSec=u=>2.2+ultE(u)*.06;
+const ultLv=()=>S.sup.ult||0,ultE=u=>Math.min(u,15)+Math.max(0,u-15)*.4,ultGain=()=>(1+.12*ultE(ultLv()))*(1+.12*bu('sosi'))*eto('ult')*dk('ult'),ultBoss=u=>.016*(1+.06*ultE(u)),ultSec=u=>2.2+ultE(u)*.06;
 function ultInfo(u){const n=[[3,'使うと福も30回復する'],[5,'「鬼は外」が鬼を足止めする'],[7,'福の回復が60になる'],[8,'必殺の間は福豆2倍'],[10,'使ったあともゲージが30%残る'],[12,'使うと全武器の装填が終わる'],[15,'残るゲージが50%になる'],[20,'福の回復が150になる'],[30,'必殺の間は福豆3倍'],[40,'必殺の間は福が減らない'],[50,'残るゲージが60%になる']].find(v=>v[0]>u),mx=SP.ult.max,p=v=>'+'+Math.round(ultE(v)*12)+'%',q=v=>Math.round(ultBoss(v)*ultBossPow()*100*Math.floor(ultSec(v)/.18))+'%',h=v=>Math.round(fukuHeal(v)*100)+'%';
   return'<div class="st up"><span>ゲージのたまる速さ '+p(u)+(u<mx?' → '+p(u+1):'')+'</span><span>大物をけずる量 '+q(u)+(u<mx?' → '+q(u+1):'')+'</span><span>福は内の回復 '+h(u)+(u<mx&&h(u)!==h(u+1)?' → '+h(u+1):'')+'</span><span class="pk">'+(n?'Lv'+n[0]+'で'+n[1]:'町じゅうに響く大音声！')+'</span></div>'}
 /* ----- 三つの必殺 -----
@@ -1526,6 +1621,7 @@ function step(dt){
   // 出現
   if(play&&S.hp>0&&sl('daiku')){S.hp=Math.min(maxHp(),S.hp+.15*sl('daiku')*dt);for(const v of G.fences)if(v.hp>0)v.hp=Math.min(v.max,v.hp+.3*sl('daiku')*dt)}
   if(play&&G.inf)stepInf(dt);
+  if(play&&G.reb)G.reb.t+=dt;
   if(play){G.wt+=dt;while(G.q.length&&G.q[0].t<=G.wt)spawn(G.q.shift().id)}
   else if(G.mode==='title'){if(G.en.length<5&&R()<dt*.9)spawn(['kid','red','yel','blu','grn'][Math.floor(R()*5)]);
     const e=G.en.filter(e=>e.x<W-10).sort((a,b)=>a.x-b.x)[0];if(e&&e.x<W*.6){const t=G.aim;t.x+=(e.x-6-t.x)*.15;t.y+=(ey(e)-t.y)*.15;if(hypot(t.x-e.x,t.y-ey(e))<14)fire('hand')}}
@@ -1617,7 +1713,7 @@ function step(dt){
   for(const p of G.pop){p.t-=dt;p.y-=18*dt}G.pop=G.pop.filter(p=>p.t>0);
   for(const p of G.dead){p.t-=dt;p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*9}G.dead=G.dead.filter(p=>p.t>0);
   // 波の終わり
-  if(play&&!G.inf&&!G.q.length&&!G.en.length){if(!G.endT){G.endT=1.9;G.eb=[];Snd.play('win');banner('福は内！')}else if((G.endT-=dt)<=0)waveEnd()}
+  if(play&&!G.inf&&!G.q.length&&!G.en.length){if(!G.endT){G.endT=1.9;G.eb=[];Snd.play('win');banner('福は内！')}else if((G.endT-=dt)<=0)(G.reb?rebWin:waveEnd)()}
 }
 const addBul2=[];
 /* 100波より先の鬼の技。e.mv はこの一歩の速さの倍率。岩鬼(rock)は凍らず、吸いこまれず、豆の木でも止まりきらない（step の中）
@@ -1636,18 +1732,20 @@ function shoot(e){if(!e.d.boss&&e.smk>G.t){spark(e.x-ew(e),ey(e),['#f0dca8','#e8
   for(let i=0;i<n;i++){const y2=ty+(i?34*(i%2?1:-1):0);G.eb.push({k,x:sx,y:sy,vx:(tx-sx)/t,vy:(y2-sy)/t,hp:e.d.boss?18*(1+wv()*.12):6,dmg:(e.d.boss?e.d.dmg*.6:e.d.dmg)*(1+.04*Math.max(0,wv()-30))*(1+.005*late(wv(),50)),t:0})}}
 const biteK=()=>(1+.03*(wv()-1))*(1+.02*Math.max(0,wv()-30))*(1+.01*late(wv(),50));
 function bite(e){e.bt2=.3;const m=e.rg?1.3:1;if(e.fc&&e.fc.hp>0){hitFence(e.fc,e.d.dmg*biteK()*m*(e.d.wheel?1.5:1),e.y);return}damage(e.d.dmg*biteK()*m)}
-function damage(n){if(G.mode!=='play'||G.endT||(ulting()&&ultLv()>=40))return;S.hp-=n*(G.fuku?.5:1)*(1-wallCut(sl('wall')));G.hurt=.25;G.shake=Math.max(G.shake,2.5);Snd.play('hurt');if(S.hp<=0&&G.daruma>0){G.daruma--;S.hp=Math.ceil(maxHp()*darHp(sl('daruma')));G.shake=8;Snd.play('ult');banner('だるまが身代わり！');for(const e of G.en)if(!e.d.boss)e.kb=110;G.eb=[];spark(60,GY+20,['#d8213a','#ffd23f','#fff'],40,140);refresh();return}
-  if(S.hp<=0){S.hp=0;G.mode='over';Snd.play('lose');G.down=false;if(G.inf){infOver();return}
+function damage(n){if(G.mode!=='play'||G.endT||(ulting()&&ultLv()>=40))return;S.hp-=n*(G.fuku?.5:1)*(1-wallCut(sl('wall')))*eto('hurt');G.hurt=.25;G.shake=Math.max(G.shake,2.5);Snd.play('hurt');if(S.hp<=0&&G.daruma>0){G.daruma--;S.hp=Math.ceil(maxHp()*darHp(sl('daruma')));G.shake=8;Snd.play('ult');banner('だるまが身代わり！');for(const e of G.en)if(!e.d.boss)e.kb=110;G.eb=[];spark(60,GY+20,['#d8213a','#ffd23f','#fff'],40,140);refresh();return}
+  if(S.hp<=0){S.hp=0;G.mode='over';Snd.play('lose');G.down=false;if(G.inf){infOver();return}if(G.reb){rebLose();return}
   card('<h2>福が逃げた…</h2><p>第'+S.wave+'波で力つきた。福豆と武器はそのまま。豆屋で備えて、もう一度。</p><div class="row"><button class="px go" data-a="retry">もう一度</button><button class="px" data-a="shop">豆屋へ</button></div>')}refresh()}
 function waveEnd(){
-  const n=S.wave,b=waveRew(n);gain(b);if(G.all0!=null)S.asc.last=Math.max(0,Math.round(S.asc.all-G.all0));if(n%10===0)S.asc.mile[n]=Math.round(S.asc.yr);S.wave=n+1;S.hp=Math.min(maxHp(),S.hp+10);clearField();save();syncRun();
-  if(n===LAST){G.mode='clear';card('<h2>福は内！<br>鬼退治、成功！</h2><p>鬼神 大嶽丸を打ち破り、すべての里に春が来た。退治した鬼は全部で'+S.kills+'体。ここから先は、終わりのない節分が待っている。年越しして、新しい年をはじめることもできる。</p><div class="row"><button class="px go" data-a="shop">まだまだ続ける</button><button class="px ny" data-a="asc">年越し</button></div>');refresh()}
-  else{G.mode='next';openShop('第'+n+'波クリア！ 福豆 +'+b)}}
+  const n=S.wave,b=waveRew(n);gain(b);let ex='';
+  if(n===SBW&&S.asc.sb&&!S.asc.sbw[S.asc.sb]){S.asc.sbw[S.asc.sb]=1;S.asc.mame+=30;ex='しばり「'+sbOf(S.asc.sb).name+'」達成！ 年豆 +30、威力・福豆 +'+5*sbN()+'%'}if(G.all0!=null)S.asc.last=Math.max(0,Math.round(S.asc.all-G.all0));if(n%10===0)S.asc.mile[n]=Math.round(S.asc.yr);S.wave=n+1;S.hp=Math.min(maxHp(),S.hp+10);clearField();checkAch();save();syncRun();
+  if(n===LAST*2){G.mode='clear';card('<h2>裏の鬼退治、<br>成功！</h2><p>夜の鬼ヶ島の奥まで、豆をまききった。'+(ex?ex+'。':'')+'この先も、まだ節分は続く。</p><div class="row"><button class="px go" data-a="shop">まだまだ続ける</button><button class="px ny" data-a="asc">年越し</button></div>');refresh()}
+  else if(n===LAST){G.mode='clear';card('<h2>福は内！<br>鬼退治、成功！</h2><p>鬼神 大嶽丸を打ち破り、すべての里に春が来た。退治した鬼は全部で'+S.kills+'体。ここから先は、夜の色に染まった「裏」の200波が待っている。年越しして、新しい年をはじめることもできる。'+(ex?'<br>'+ex:'')+'</p><div class="row"><button class="px go" data-a="shop">まだまだ続ける</button><button class="px ny" data-a="asc">年越し</button></div>');refresh()}
+  else{G.mode='next';openShop(waveName(n)+'クリア！ 福豆 +'+b+(ex?'　'+ex:''))}}
 
 /* =====================================================================
    5. 描画
    ===================================================================== */
-let hosoA=[],shipA=null,heroA=[],dogA=[],kijiA=[],saruA=[],darumaA=null,postA=null,fall=[];
+let evoA={},heroC=['#2a62c8','#1d4798'],hosoA=[],shipA=null,heroA=[],dogA=[],kijiA=[],saruA=[],darumaA=null,postA=null,fall=[];
 function draw(){
   const g=cx;g.imageSmoothingEnabled=false;g.setTransform(1,0,0,1,0,0);
   const sh=calm?0:G.shake;g.translate(Math.round((R()-.5)*sh),Math.round((R()-.5)*sh));
@@ -1660,7 +1758,7 @@ function draw(){
   for(const z of G.fires){g.globalAlpha=Math.min(.75,z.t);pxEll(g,z.x,z.y,z.r,z.r*.45,'#5a1a14');pxEll(g,z.x,z.y,z.r*.8,z.r*.34,'#c83a1c');g.globalAlpha=1}
   g.globalAlpha=.28;for(const e of G.en)pxEll(g,e.x,e.y-1,e.a.w*.34,e.a.w*.09,INK);pxEll(g,G.hx,G.hy,11,3,INK);for(const d of G.pets)if(d.k!=='kiji')pxEll(g,d.x,d.y,9,2,INK);g.globalAlpha=1;
   const list=G.en.map(e=>({y:e.y,f:()=>drawE(g,e)}));list.push({y:G.hy,f:()=>drawH(g)});if(G.mode!=='title')for(const v of G.fences)if(v.hp>0){const q=v.hp/v.max;let n=0;for(let y=GY+20;y<H+14;y+=10){n++;if(q<.3?n%2:q<.6?n%4===2:false)continue;const yy=y;list.push({y:yy-2,f:()=>g.drawImage(postA,Math.round(fxAt(v.i,yy)-9+(v.sh>0?Math.sin(G.t*60+yy)*1.5:0)),yy-24)})}}
-  for(const d of G.pets){if(d.k==='kiji')continue;list.push({y:d.y,f:()=>{const c=d.k==='shiba'?dogA[Math.floor(d.an)%2]:saruA[d.an>0?1:0];g.save();g.translate(Math.round(d.x),Math.round(d.y));g.scale(d.dir,1);g.drawImage(c,-12,d.k==='shiba'?-18:-23);g.restore()}})}
+  for(const d of G.pets){if(d.k==='kiji')continue;list.push({y:d.y,f:()=>{const c=d.k==='shiba'?(S.evo.shiba?evoA.shiba:dogA)[Math.floor(d.an)%2]:(S.evo.saru?evoA.saru:saruA)[d.an>0?1:0];g.save();g.translate(Math.round(d.x),Math.round(d.y));g.scale(d.dir,1);g.drawImage(c,-12,d.k==='shiba'?-18:-23);g.restore()}})}
   for(let i=0;i<G.daruma;i++)if(G.mode!=='title')list.push({y:GY+18,f:()=>g.drawImage(darumaA,2+Math.round(i*Math.min(21,64/Math.max(1,G.daruma-1))),GY-6)});
   if(S.sup.iwashi&&G.mode!=='title')for(let i=0,n=Math.min(3,S.sup.iwashi);i<n;i++){const y=GY+44+i*(H-GY-50)/2;list.push({y:y-40,f:()=>g.drawImage(iw,Math.round(fenceX(y)-16),Math.round(y-32))})}
   for(const v of G.vines)for(let i=0,n=Math.floor(v.len/23);i<=n*2;i++){const y=v.y+(i-n)*23;if(y>GY+8&&y<H+20)list.push({y,f:()=>drawVine(g,v,y,i)})}
@@ -1682,7 +1780,7 @@ function draw(){
     for(const b of F.b){pxEll(g,b.x,b.gy,5,2,'#2b102044');pxEll(g,b.x,b.y,5,4.4,INK);pxEll(g,b.x,b.y,4,3.4,'#d89a10');pxEll(g,b.x-.5,b.y-.5,3,2.4,'#ffe23a');pxEll(g,b.x-1,b.y-1,1,1,'#fff')}}
   if(G.mega){const h=hand(),a=aimA(),q=Math.min(1,G.mega.t*4,(1.35-G.mega.t)*8),k=G.mega.w/36,k2=Math.min(1.7,k);g.save();g.translate(h.x,h.y);g.rotate(a);const n=Math.floor(R()*5);for(const[w,c]of[[50+n,'#ffe23a44'],[38+n,bean().col[1]],[30,bean().col[0]],[20,bean().col[2]],[9+n,'#fff']]){g.fillStyle=c;g.fillRect(30,-w*k*q/2,900,w*k*q)}pxEll(g,32,0,17*q*k2,21*q*k2,'#fff');g.restore()}
   for(const l of G.lines){for(const[c,o]of l.k==='zap'?[['#7a5aff',2],['#ffe23a',1],['#fff',0]]:[[INK,2],['#f4f2e0',0]]){g.fillStyle=c;for(let i=1;i<l.pts.length;i++){const[x0,y0]=l.pts[i-1],[x1,y1]=l.pts[i],n=Math.max(1,Math.ceil(hypot(x1-x0,y1-y0)/2));for(let j=0;j<=n;j++){const t=j/n,w=l.k==='zap'&&j%4===2?(R()-.5)*9:0;g.fillRect(Math.round(x0+(x1-x0)*t+w)-(o>>1),Math.round(y0+(y1-y0)*t+w)-(o>>1),2+o,2+o)}}}if(l.k==='whip'){const p=l.pts[l.pts.length-1];pxEll(g,p[0],p[1],5,4,'#e8d860')}}
-  for(const d of G.pets)if(d.k==='kiji'){const c=kijiA[Math.floor(d.an)%2];g.save();g.translate(Math.round(d.x),Math.round(d.y));g.scale(d.dir,1);g.drawImage(c,-15,-10);g.restore()}
+  for(const d of G.pets)if(d.k==='kiji'){const c=(S.evo.kiji?evoA.kiji:kijiA)[Math.floor(d.an)%2];g.save();g.translate(Math.round(d.x),Math.round(d.y));g.scale(d.dir,1);g.drawImage(c,-15,-10);g.restore()}
   for(const d of G.drones){const im=GUN_ART.drone.img;g.drawImage(im,Math.round(d.x-im.width/2),Math.round(d.y-6));if(Math.floor(G.t*30)%2){g.fillStyle='#ffffffaa';g.fillRect(Math.round(d.x-im.width/2)-2,Math.round(d.y)-4,14,1);g.fillRect(Math.round(d.x)+4,Math.round(d.y)-4,14,1)}}
   for(const m of G.hawks){if(m.t<0)continue;g.save();g.translate(Math.round(m.x),Math.round(m.y));g.rotate(Math.round(Math.atan2(m.vy,m.vx)/(Math.PI/8))*Math.PI/8);g.fillStyle=INK;g.fillRect(-8,-3,17,6);g.fillStyle='#f0f0f4';g.fillRect(-7,-2,14,4);g.fillStyle='#c0c0cc';g.fillRect(-7,1,14,1);g.fillStyle=BN;g.fillRect(-2,-2,3,4);g.fillStyle='#e2382f';g.fillRect(6,-2,3,4);g.fillStyle='#5a6070';g.fillRect(-8,-5,3,2);g.fillRect(-8,3,3,2);g.fillStyle=Math.floor(G.t*30)%2?'#ffe23a':'#ff8a2c';g.fillRect(-12,-1,4,2);g.restore()}
   for(const d of G.drops)if(!d.ok){const q=Math.max(0,d.t/.45);const k=d.r/44;pxEll(g,d.x,d.y,26*k*(1-q*.6),7*k*(1-q*.6),'#2b102066');drawTofu(g,d.x,d.y-q*(d.y+30),1,k)}
@@ -1697,6 +1795,7 @@ function draw(){
   if(G.mode==='play'&&G.lock&&G.lock.hp>0){const o=G.lock,w=o.a?ew(o)+4:9,t=o.a?eh(o)/2+4:9,x=Math.round(o.x),y=Math.round(o.a?ey(o):o.y);for(const[c,k]of[[INK,1],['#ffe23a',0]]){g.fillStyle=c;for(const[i,j]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const a=Math.round(x+i*w)+k,b=Math.round(y+j*t)+k;g.fillRect(i>0?a-4:a,b,5,1);g.fillRect(a,j>0?b-4:b,1,5)}}}
   else if(G.mode==='play'&&G.showAim){const x=Math.round(G.aim.x),y=Math.round(G.aim.y);for(const[c,o]of[[INK,1],['#fff',0]]){g.fillStyle=c;for(const[a,b,w,h]of[[-7,0,4,1],[4,0,4,1],[0,-7,1,4],[0,4,1,4],[0,0,1,1]])g.fillRect(x+a+o,y+b+o,w,h)}}
 }
+function goldOf(c){const m=document.createElement('canvas');m.width=c.width;m.height=c.height;const g=m.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=.5;g.fillStyle='#ffd23f';g.fillRect(0,0,m.width,m.height);return m}
 function pxEll(g,x,y,rx,ry,c){g.fillStyle=c;x=Math.round(x);y=Math.round(y);for(let j=-Math.floor(ry);j<=ry;j++){const w=Math.floor(rx*Math.sqrt(Math.max(0,1-(j/(ry+.3))**2)));g.fillRect(x-w,y+j,w*2+1,1)}}
 let iw;
 function drawE(g,e){
@@ -1716,8 +1815,8 @@ function drawH(g){
   const hf=G.walk>0?2+Math.floor(G.t*9)%2:Math.floor(G.t*2.5)%2,hb=hf===1?1:0,y=Math.round(G.hy);g.drawImage(heroA[hf],Math.round(G.hx)-15,y-35);
   const id=G.mode==='title'?'hand':G.cur,a=GUN_ART[id],an=aimA(),h=hand();g.save();g.translate(h.x-2,h.y+1+hb);g.rotate(an);
   if(id==='hand'&&S.w.hand>=20&&G.mode!=='title'){const q=Math.sin(G.t*9)*1.5,p=S.w.hand>=30;pxEll(g,7,0,(p?10:7)+q,(p?9:6)+q,p?'#ffe23a77':'#ff9a2c66');for(let i=0;i<(p?7:4);i++){const z=(G.t*1.4+i/7)%1,a=i*2.3;g.fillStyle=i%2?'#fff6c0':'#ffe23a';g.fillRect(Math.round(7+Math.cos(a)*13*z),Math.round(Math.sin(a)*13*z),2,2)}}
-  if(id==='hand'){const k=G.throwT>0?6:G.st.hand.cd>0?1:-3;g.fillStyle=INK;g.fillRect(-4,-3,k+9,6);g.fillStyle='#2a62c8';g.fillRect(-4,-2,k+5,4);g.fillStyle=SKIN;g.fillRect(k+1,-2,4,4);if(G.st.hand.cd<.15){g.fillStyle=bean().col[0];g.fillRect(k+4,-3,3,3)}}
-  else{if(Math.abs(an)>Math.PI/2)g.scale(1,-1);g.fillStyle=INK;g.fillRect(-5,-3,8,6);g.fillStyle='#2a62c8';g.fillRect(-5,-2,7,4);g.drawImage(a.img,-a.g[0]-Math.round(G.kick||0),-a.g[1]);g.fillStyle=SKIN;g.fillRect(0-Math.round(G.kick||0),-2,4,4)}
+  if(id==='hand'){const k=G.throwT>0?6:G.st.hand.cd>0?1:-3;g.fillStyle=INK;g.fillRect(-4,-3,k+9,6);g.fillStyle=heroC[0];g.fillRect(-4,-2,k+5,4);g.fillStyle=SKIN;g.fillRect(k+1,-2,4,4);if(G.st.hand.cd<.15){g.fillStyle=bean().col[0];g.fillRect(k+4,-3,3,3)}}
+  else{if(Math.abs(an)>Math.PI/2)g.scale(1,-1);g.fillStyle=INK;g.fillRect(-5,-3,8,6);g.fillStyle=heroC[0];g.fillRect(-5,-2,7,4);g.drawImage(a.img,-a.g[0]-Math.round(G.kick||0),-a.g[1]);g.fillStyle=SKIN;g.fillRect(0-Math.round(G.kick||0),-2,4,4)}
   g.restore()}
 function drawTofu(g,x,y,al,s=1){g.globalAlpha=al;const f=(c,a,b,w,h)=>{const x0=Math.round(x+a*s),y0=Math.round(y+b*s);g.fillStyle=c;g.fillRect(x0,y0,Math.round(x+(a+w)*s)-x0,Math.round(y+(b+h)*s)-y0)};f(INK,-26,-43,54,46);f('#fff',-25,-42,44,8);f('#f4efe0',-25,-34,44,36);f('#d0c8b4',19,-42,8,44);f('#e6dfca',-25,-4,44,6);g.globalAlpha=1}
 /* 打ち上げ豆花火。光の筋が花のように三重にひらき、垂れながら消える */
@@ -1773,7 +1872,7 @@ const url=c=>c.toDataURL(),gunUrl={},beanUrl={},supUrl={};
 const px=(src,c,k)=>'<img alt="" src="'+src+'" width="'+c.width*k+'" height="'+c.height*k+'">';
 let tab='w';
 function refresh(){
-  $('hWave').textContent=G.inf?'Lv'+G.inf.L+'　'+mmss(G.inf.t):'第'+S.wave+'波';$('hPts').textContent=S.pts;$('shopPts').textContent=S.pts;
+  $('hWave').textContent=G.inf?'Lv'+G.inf.L+'　'+mmss(G.inf.t):G.reb?'再戦 ★'+G.reb.st+'　'+mmss(G.reb.t):waveName(S.wave);$('hPts').textContent=S.pts;$('shopPts').textContent=S.pts;
   const f=$('fuku'),m=maxHp();f.firstElementChild.style.width=clamp(S.hp/m*100,0,100)+'%';f.lastElementChild.textContent='福 '+Math.ceil(S.hp)+' / '+m;f.classList.toggle('low',S.hp<m*.3);
 }
 function buildSlots(){
@@ -1819,11 +1918,11 @@ function menuKey(L,c,rep){
     else if(c==='KeyN'||((c==='Escape'||c==='KeyB')&&back==='play'))leaveShop();
     else if((c==='Escape'||c==='KeyB')&&fromT)act('home')}
   else if(L.id==='title'&&c==='KeyB')titleShop()
-  else if(c==='Escape'&&G.mode==='title'&&L.querySelector('[data-a="infsw"]'))act('home')
+  else if(c==='Escape'&&G.mode==='title'&&L.querySelector('[data-a="infsw"],[data-yk]'))act('home')
   else if(G.mode==='pause'&&(c==='Escape'||c==='KeyP'))act('resume');
   else if(G.mode==='pause'&&c==='KeyB'){G.mode='play';openShop()}}
 let back='play',fromT=false; // fromT … タイトルの「豆屋」から入った（EscとBでタイトルへ戻る）
-function openShop(msg,to){fromT=G.mode==='title';back=G.mode==='play'?'play':to||'next';G.mode='shop';G.down=false;closeAll();$('shop').classList.add('on');$('shopMsg').textContent=msg||'いらっしゃい！';$('bTitle').hidden=back==='play';$('bNext').textContent=back==='play'?'庭にもどる':back==='inf'?'無限まめまきへ':'第'+S.wave+'波へ';
+function openShop(msg,to){fromT=G.mode==='title';back=G.mode==='play'?'play':to||'next';G.mode='shop';G.down=false;closeAll();$('shop').classList.add('on');$('shopMsg').textContent=msg||'いらっしゃい！';$('bTitle').hidden=back==='play';$('bNext').textContent=back==='play'?'庭にもどる':back==='inf'?'無限まめまきへ':waveName(S.wave)+'へ';
   $('next').textContent=S.wave%5===0&&back==='next'?'次は大物が来る。備えはいいか':S.wave>1&&stageOf(S.wave)!==stageOf(S.wave-1)&&back==='next'?'次の舞台は「'+THEMES[stageOf(S.wave)].name+'」':'';renderShop(true);menuOpen()}
 function titleShop(){if(G.mode==='title'&&!$('bShopT').hidden)openShop()}
 function leaveShop(){if(G.mode!=='shop')return;save();if(back==='play'){closeAll();G.mode='play';refresh()}else if(back==='inf')startInf();else{if(S.hp<=0)S.hp=maxHp();startWave(S.wave)}}
@@ -1835,11 +1934,11 @@ function renderShop(top){
   document.querySelector('[data-tab="g"]').hidden=!ascSeen();if(tab==='g'&&!ascSeen())tab='w';
   for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===tab);
   let h='';
-  if(tab==='w')h=sortBar()+sortedW().map(w=>{const lv=S.w[w.id],im=GUN_ART[w.id].img;return'<article class="it'+(lv?(S.belt.includes(w.id)?' eq':''):' no')+'"><div class="ic">'+px(gunUrl[w.id],im,im.width>30?1.8:2.4)+'</div><div><h3><small>'+w.yomi+'</small>'+wName(w)+(lv?' Lv'+lv:'')+(S.belt.includes(w.id)?' <kbd>'+((beltIds().indexOf(w.id)+1)%10)+'</kbd>':'')+'</h3><div class="st">'+dots('威力',w.st[0])+dots('連射',w.st[1])+dots('範囲',w.st[2])+'</div></div><p>'+w.desc+'</p>'+(lv?upInfo(w):canBuy(w.id)?'':'<div class="st up"><span class="pk">先に「'+prevW(w.id).name+'」を買おう</span></div>')+'<div class="b">'+(lv?'<button class="px" data-a="belt" data-id="'+w.id+'">'+(S.belt.includes(w.id)?'はずす':'持っていく')+'</button>'+(lv<maxLv(w.id)?buyBtn('upw',w.id,upCost(w),'強化')+bulkBtn('w',w.id):'<button class="px" aria-disabled="true" data-id="'+w.id+'">最高Lv</button>'):canBuy(w.id)?buyBtn('buyw',w.id,wPrice(w),'買う'):'<button class="px" data-a="buyw" data-id="'+w.id+'" aria-disabled="true">まだ買えない '+wPrice(w)+'粒</button>')+'</div></article>'}).join('');
+  if(tab==='w')h=sortBar()+sortedW().map(w=>{const lv=S.w[w.id],im=GUN_ART[w.id].img;return'<article class="it'+(lv?(S.belt.includes(w.id)?' eq':''):' no')+'"><div class="ic">'+px(gunUrl[w.id],im,im.width>30?1.8:2.4)+'</div><div><h3><small>'+w.yomi+'</small>'+wName(w)+(lv?' Lv'+lv:'')+(wkR(w.id)?' <span class="wkm" title="熟練 '+(S.wk[w.id]||0)+'体">'+WKM[wkR(w.id)]+'</span>':'')+(S.belt.includes(w.id)?' <kbd>'+((beltIds().indexOf(w.id)+1)%10)+'</kbd>':'')+'</h3><div class="st">'+dots('威力',w.st[0])+dots('連射',w.st[1])+dots('範囲',w.st[2])+'</div></div><p>'+w.desc+'</p>'+(lv?upInfo(w):canBuy(w.id)?'':'<div class="st up"><span class="pk">先に「'+prevW(w.id).name+'」を買おう</span></div>')+'<div class="b">'+(lv?'<button class="px" data-a="belt" data-id="'+w.id+'">'+(S.belt.includes(w.id)?'はずす':'持っていく')+'</button>'+(lv<maxLv(w.id)?buyBtn('upw',w.id,upCost(w),'強化')+bulkBtn('w',w.id):ascSeen()&&canLim(w.id)?'<button class="px ny" data-a="lim" data-id="'+w.id+'"'+(S.asc.mame<limCost(w.id)?' aria-disabled="true"':'')+'>限界突破 '+limCost(w.id)+'年豆</button>':'<button class="px" aria-disabled="true" data-id="'+w.id+'">'+(ascSeen()&&limSt(w.id)<3?'手投げより先は突破できない':'最高Lv')+'</button>'):sbNo('buyw',w.id)?'<button class="px" aria-disabled="true" data-id="'+w.id+'">しばり中</button>':canBuy(w.id)?buyBtn('buyw',w.id,wPrice(w),'買う'):'<button class="px" data-a="buyw" data-id="'+w.id+'" aria-disabled="true">まだ買えない '+wPrice(w)+'粒</button>')+'</div></article>'}).join('');
   else if(tab==='k')h=slotPage();
   else if(tab==='g')h=blessPage();
-  else if(tab==='b')h=BEANS.map(b=>{const o=S.b.includes(b.id),q=S.bean===b.id;return'<article class="it'+(q?' eq':o?'':' no')+'"><div class="ic"><img alt="" src="'+beanUrl[b.id]+'" width="66" height="60"></div><div><h3>'+b.name+(b.id==='niji'&&nijiLv()>1?' Lv'+nijiLv():'')+'</h3></div><p>'+b.desc+'</p>'+(b.id==='niji'?nijiInfo():'')+'<div class="b">'+(q?'<button class="px" aria-disabled="true" data-id="'+b.id+'">装備中</button>':o?'<button class="px" data-a="eqb" data-id="'+b.id+'">この豆を使う</button>':buyBtn('buyb',b.id,bPrice(b),'買う'))+(b.id==='niji'&&hasBeans()>=BEANS.length&&nijiLv()<NIJIMAX?buyBtn('upb','niji',nijiCost(),'強化')+bulkBtn('n','niji'):'')+'</div></article>'}).join('');
-  else h=SUPPORTS.map(s=>{const lv=S.sup[s.id]||0,fx=s.id==='fix',full=fx?S.hp>=maxHp()&&!G.fences.some(v=>v.hp<v.max):lv>=s.max;return'<article class="it"><div class="ic"><img alt="" src="'+supUrl[s.id].u+'" width="'+supUrl[s.id].w*2.5+'" height="'+supUrl[s.id].h*2.5+'"></div><div><h3>'+s.name+(lv?' Lv'+lv:'')+'</h3>'+(fx?'<div class="st"><span>いまの福 '+Math.ceil(S.hp)+' / '+maxHp()+'</span></div>':'<div class="st">'+'<span>Lv '+lv+' / '+s.max+'</span></div>')+'</div><p>'+s.desc+'</p>'+(fx?'':supInfo(s.id,lv))+'<div class="b">'+(full?'<button class="px" aria-disabled="true" data-id="'+s.id+'">'+(fx?'福は満タン':'最高Lv')+'</button>':buyBtn('sup',s.id,supCost(s),fx?'直す':lv?'強化':'そなえる')+(fx?'':bulkBtn('s',s.id)))+(PET[s.id]&&lv?'<button class="px'+(S.away[s.id]?'':' gr')+'" data-a="away" data-id="'+s.id+'" aria-pressed="'+!S.away[s.id]+'">'+(S.away[s.id]?'留守番中':'同行中')+'</button>':'')+'</div></article>'}).join('');
+  else if(tab==='b')h=usuArt()+BEANS.map(b=>{const o=S.b.includes(b.id),q=S.bean===b.id;return'<article class="it'+(q?' eq':o?'':' no')+'"><div class="ic"><img alt="" src="'+beanUrl[b.id]+'" width="66" height="60"></div><div><h3>'+b.name+(b.id==='niji'&&nijiLv()>1?' Lv'+nijiLv():'')+'</h3></div><p>'+b.desc+'</p>'+(b.id==='niji'?nijiInfo():'')+'<div class="b">'+(q?'<button class="px" aria-disabled="true" data-id="'+b.id+'">装備中</button>':o?'<button class="px" data-a="eqb" data-id="'+b.id+'">この豆を使う</button>'+(S.usu?'<button class="px'+(S.bean2===b.id?' gr':'')+'" data-a="mix" data-id="'+b.id+'" aria-pressed="'+(S.bean2===b.id)+'">'+(S.bean2===b.id?'合わせ中':'合わせる')+'</button>':''):sbNo('buyb',b.id)?'<button class="px" aria-disabled="true" data-id="'+b.id+'">しばり中</button>':buyBtn('buyb',b.id,bPrice(b),'買う'))+(b.id==='niji'&&hasBeans()>=BEANS.length&&nijiLv()<NIJIMAX?buyBtn('upb','niji',nijiCost(),'強化')+bulkBtn('n','niji'):'')+'</div></article>'}).join('');
+  else h=SUPPORTS.map(s=>{const lv=S.sup[s.id]||0,fx=s.id==='fix',full=fx?S.hp>=maxHp()&&!G.fences.some(v=>v.hp<v.max):lv>=s.max;return'<article class="it"><div class="ic"><img alt="" src="'+supUrl[s.id].u+'" width="'+supUrl[s.id].w*2.5+'" height="'+supUrl[s.id].h*2.5+'"></div><div><h3>'+(S.evo[s.id]?EVO[s.id]:s.name)+(lv?' Lv'+lv:'')+'</h3>'+(fx?'<div class="st"><span>いまの福 '+Math.ceil(S.hp)+' / '+maxHp()+'</span></div>':'<div class="st">'+'<span>Lv '+lv+' / '+s.max+'</span></div>')+'</div><p>'+s.desc+'</p>'+(fx?'':supInfo(s.id,lv))+(S.evo[s.id]?'<div class="st up"><span class="pk">進化して、強さ2.5倍</span></div>':'')+'<div class="b">'+(full?PET[s.id]&&!S.evo[s.id]?buyBtn('evo',s.id,evoCost(s.id),EVO[s.id].replace(/の.*/,'')+'に進化'):'<button class="px" aria-disabled="true" data-id="'+s.id+'">'+(fx?'福は満タン':'最高Lv')+'</button>':!fx&&sbNo('sup',s.id)?'<button class="px" aria-disabled="true" data-id="'+s.id+'">しばり中</button>':buyBtn('sup',s.id,supCost(s),fx?'直す':lv?'強化':'そなえる')+(fx?'':bulkBtn('s',s.id)))+(PET[s.id]&&lv?'<button class="px'+(S.away[s.id]?'':' gr')+'" data-a="away" data-id="'+s.id+'" aria-pressed="'+!S.away[s.id]+'">'+(S.away[s.id]?'留守番中':'同行中')+'</button>':'')+'</div></article>'}).join('');
   $('have').textContent=tab==='w'||tab==='k'?'持ちもの '+belt().length+' / '+BELT:tab==='g'?'年豆 '+S.asc.mame+'粒　年 '+S.asc.toshi+'（威力・福豆 +'+ascPct(S.asc.toshi)+'%）':'';const l=$('list'),y=l.scrollTop,f=document.activeElement,was=f&&l.contains(f)?f.dataset.id+'':'',wi=was?[...f.parentNode.children].indexOf(f):0;l.innerHTML=h;l.scrollTop=top?0:y;refresh();
   if(was&&!top){const s=[...l.querySelectorAll('[data-id="'+was+'"]')];focusBtn(s[Math.min(wi,s.length-1)])}}
 /* 豆屋の武器の並び。値段の順（はじめの順番）か、装備している武器を上に（スロットの順） */
@@ -1888,7 +1987,7 @@ function dropOn(id,el){const ids=beltIds(),j=ids.indexOf(id),s=el&&el.closest('[
 const BULK={w:{get:id=>S.w[id],set:(id,l)=>S.w[id]=l,max:id=>maxLv(id),cost:id=>upCost(WP[id])},
   s:{get:id=>sl(id),set:(id,l)=>{if(l)S.sup[id]=l;else delete S.sup[id]},max:id=>SP[id].max,cost:id=>supCost(SP[id])},
   n:{get:()=>nijiLv(),set:(id,l)=>S.bl.niji=l,max:()=>NIJIMAX,cost:()=>nijiCost()}};
-function bulkPlan(k,id){if((k==='w'&&!S.w[id])||(k==='s'&&(!SP[id]||id==='fix'))||(k==='n'&&hasBeans()<BEANS.length))return{n:0,c:0};const B=BULK[k],l0=B.get(id);let l=l0,c=0;while(l<B.max(id)){B.set(id,l);const x=B.cost(id);if(c+x>S.pts)break;c+=x;l++}B.set(id,l0);return{n:l-l0,c}}
+function bulkPlan(k,id){if((k==='w'&&!S.w[id])||(k==='s'&&(!SP[id]||id==='fix'||sbNo('sup',id)))||(k==='n'&&hasBeans()<BEANS.length))return{n:0,c:0};const B=BULK[k],l0=B.get(id);let l=l0,c=0;while(l<B.max(id)){B.set(id,l);const x=B.cost(id);if(c+x>S.pts)break;c+=x;l++}B.set(id,l0);return{n:l-l0,c}}
 const bulkBtn=(k,id)=>{const p=bulkPlan(k,id);return p.n>=2?'<button class="px gr bk" data-a="bulk" data-id="'+k+':'+id+'" title="'+p.c+'粒"><span>まとめて +'+p.n+'</span><small>'+bigN(p.c)+'粒</small></button>':''},
   // 大きい数は 万・億 で短く（10万から）
   bigN=v=>v>=1e8?+(v/1e8).toFixed(v>=1e10?0:1)+'億':v>=1e5?Math.floor(v/1e4)+'万':String(v);
@@ -1901,7 +2000,8 @@ function pay(c){if(S.pts<c){Snd.play('no');$('shopMsg').textContent='福豆が'+
 /* 武器は並び順に。ひとつ前の武器を買うと次が買える */
 const prevW=id=>WEAPONS[WEAPONS.findIndex(w=>w.id===id)-1],canBuy=id=>{const p=prevW(id);return!p||!!S.w[p.id]};
 function act(a,id){
-  if(a==='buyw'&&!S.w[id]&&!canBuy(id)){Snd.play('no');$('shopMsg').textContent='先に「'+prevW(id).name+'」を買おう'}
+  if((a==='buyw'&&!S.w[id]||a==='buyb'||a==='usu'||(a==='sup'&&id!=='fix'))&&sbNo(a,id)){Snd.play('no');$('shopMsg').textContent='しばり「'+sbOf(S.asc.sb).name+'」の年なので、買えない'}
+  else if(a==='buyw'&&!S.w[id]&&!canBuy(id)){Snd.play('no');$('shopMsg').textContent='先に「'+prevW(id).name+'」を買おう'}
   else if(a==='buyw'&&!S.w[id]&&pay(wPrice(WP[id]))){S.w[id]=1;const out=addBelt(id);G.cur=id;$('shopMsg').textContent=WP[id].name+'を手に入れた！'+out}
   else if(a==='upw'&&S.w[id]<maxLv(id)&&pay(upCost(WP[id]))){const o=wName(WP[id]);S.w[id]++;const nn=wName(WP[id]);$('shopMsg').textContent=o!==nn?o+'が「'+nn+'」になった！':nn+'がLv'+S.w[id]+'になった！'}
   else if(a==='sort')S.sort=id.slice(4);
@@ -1914,15 +2014,21 @@ function act(a,id){
   else if(a==='belt'){if(S.belt.includes(id)){if(belt().length<2){Snd.play('no');$('shopMsg').textContent='豆武器は一つは持っていこう'}else{S.belt=S.belt.filter(k=>k!==id);if(G.cur===id)G.cur=belt().pop().id}}
     else if(belt().length>=BELT){Snd.play('no');$('shopMsg').textContent='持ちものは'+BELT+'個まで。「スロット」で入れかえられます'}else S.belt.push(id)}
   else if(a==='buyb'&&!S.b.includes(id)&&pay(bPrice(BP[id]))){S.b.push(id);S.bean=id;$('shopMsg').textContent=BP[id].name+'に持ちかえた！'}
-  else if(a==='eqb')S.bean=id;
+  else if(a==='eqb'){S.bean=id;if(S.bean2===id)S.bean2=''}
+  else if(a==='usu'&&!S.usu&&pay(usuCost())){S.usu=1;$('shopMsg').textContent='合わせ臼を手に入れた！ 豆の「合わせる」で二つめの豆を選ぼう'}
+  else if(a==='mix'){S.bean2=S.bean2===id?'':id;mixC=null;$('shopMsg').textContent=S.bean2?BP[S.bean].name+'に'+BP[S.bean2].name+'を合わせた！':'合わせるのをやめた'}
+  else if(a==='evo'&&PET[id]&&sl(id)>=SP[id].max&&!S.evo[id]&&pay(evoCost(id))){S.evo[id]=1;Snd.play('ult');$('shopMsg').textContent=SP[id].name+'が「'+EVO[id]+'」に進化した！'}
+  else if(a==='lim'&&S.w[id]>=maxLv(id)&&canLim(id)){const c=limCost(id);if(S.asc.mame<c){Snd.play('no');$('shopMsg').textContent='年豆が'+(c-S.asc.mame)+'粒足りない'}else{S.asc.mame-=c;S.asc.lim[id]=limSt(id)+1;Snd.play('ult');$('shopMsg').textContent=wName(WP[id])+'が限界突破！ 最高Lv'+maxLv(id)+'まで上げられる'}}
   else if(a==='upb'&&hasBeans()>=BEANS.length&&nijiLv()<NIJIMAX&&pay(nijiCost())){S.bl.niji=nijiLv()+1;$('shopMsg').textContent=BP.niji.name+'がLv'+nijiLv()+'になった！'}
   else if(a==='sup'&&pay(supCost(SP[id]))){if(id==='fix'){if(G.inf)G.inf.fix++;S.hp=Math.min(maxHp(),S.hp+fixHp());for(const v of G.fences)v.hp=v.max}else{S.sup[id]=(S.sup[id]||0)+1;if(id==='wall')S.hp+=30;if(back==='play'&&(id==='wall'||id==='fence'))syncFences()}$('shopMsg').textContent=PET[id]&&sl(id)===1?SP[id].name+'が仲間になった！':id==='fix'?'トントン、直しておいたよ':SP[id].name+'がLv'+sl(id)+'になった！'}
-  else if(a==='bless'){const b=BL[id],l=bu(id),c=b.c[l];if(l>=b.c.length)return;if(S.asc.mame<c){Snd.play('no');$('shopMsg').textContent='年豆が'+(c-S.asc.mame)+'粒足りない'}else{S.asc.mame-=c;S.asc.up[id]=l+1;Snd.play('buy');$('shopMsg').textContent=b.name+(l?'がLv'+(l+1)+'になった！':'を授かった！')}}
+  else if(a==='bless'){const b=BL[id],l=bu(id),c=b.c[l];if(l>=b.c.length||(b.req&&bu(b.req[0])<b.req[1]))return;if(S.asc.mame<c){Snd.play('no');$('shopMsg').textContent='年豆が'+(c-S.asc.mame)+'粒足りない'}else{S.asc.mame-=c;S.asc.up[id]=l+1;Snd.play('buy');$('shopMsg').textContent=b.name+(l?'がLv'+(l+1)+'になった！':'を授かった！')}}
   else if(a==='asc'){ascCard();return}
   else if(a==='asc2'){ascend();return}
+  else if(a==='sbsel'){G.sbPick=id.slice(2);ascCard();Snd.play('throw');return}
   else if(a==='goriyaku'){tab='g';openShop('新しい年。年豆でご利益を授かろう','next');return}
   else if(a==='bulk'){const[k,i]=id.split(':');if(BULK[k])bulkBuy(k,i)}
   else if(a==='inf'){startInf();return}
+  else if(a==='day'){startInf(true);return}
   else if(a==='infsw'){const v=!superOn();lsSet('mamemaki-super',v?'1':'0');infUI();Snd.play(v?'buy':'tink');return}
   else if(a==='inflv'){const v=SUPLV[SUPLV.indexOf(supLv())+(+id)];if(v===undefined){Snd.play('no');return}lsSet('mamemaki-super-lv',String(v));lsSet('mamemaki-super','1');infUI();Snd.play('throw');return}
   else if(a==='infshop'){openShop('次はもっと耐えよう','inf');return}
@@ -1945,36 +2051,103 @@ function act(a,id){
   else if(a==='svload'){const d=fromCode($('svCode').value);if(!d){Snd.play('no');$('svMsg').textContent=$('svCode').value.trim()?'コードが正しくないようです':'コードを貼りつけてから押してください';return}keepOld();load(d);save();Snd.play('buy');dataCard('第'+S.wave+'波のデータを読みこみました');return}
   else if(a==='svold'){const d=parse(lsGet(OLD));if(d){keepOld();load(d);save();Snd.play('buy');dataCard('第'+S.wave+'波のデータにもどしました')}return}
   else if(a==='home'){toTitle();return}
+  else if(a==='yk'){ykCard(id);return}
+  else if(a==='reb'){const[i,st]=id.split(':').map(Number);startReb(i,st);return}
+  else if(a==='look'){lookBuy(id);return}
   else return;
   buildSlots();hudV='';if(G.mode==='shop'){renderShop();save()}}
+/* ----- やりこみ ----- 実績・鬼図鑑・熟練・大物帳・再戦・見た目（仕様は やりこみ仕様.md） */
+const ACH=[
+ ['k1','はじめての鬼退治','鬼を1体倒す',1,()=>S.kills>=1],['k3','鬼退治千体','鬼を1000体倒す',2,()=>S.kills>=1e3],['k4','鬼退治一万体','鬼を1万体倒す',3,()=>S.kills>=1e4],
+ ['k5','鬼退治十万体','鬼を10万体倒す',5,()=>S.kills>=1e5],['k6','鬼退治百万体','鬼を100万体倒す',8,()=>S.kills>=1e6],
+ ['w10','駆け出し','第10波をこえる',1,()=>S.best>10],['w50','一人前','第50波をこえる',2,()=>S.best>50],['w100','百の波','第100波をこえる',3,()=>S.best>100],
+ ['w150','鬼もおそれる','第150波をこえる',4,()=>S.best>150],['w200','鬼退治、成功','第200波をこえる',5,()=>S.best>200],['w300','裏の中ほど','裏 第100波をこえる',6,()=>S.best>300],['w400','裏の鬼退治','裏 第200波をこえる',10,()=>S.best>400],
+ ['a1','はじめての年越し','年越しする',2,()=>S.asc.n>=1],['a5','年越し五回','年越しを5回する',3,()=>S.asc.n>=5],['a12','干支ひとめぐり','年越しを12回する',8,()=>S.asc.n>=12],
+ ['t30','三十路','年を30にする',2,()=>S.asc.toshi>=30],['t100','百歳','年を100にする',5,()=>S.asc.toshi>=100],
+ ['p8','福豆長者','福豆を1億粒持つ',3,()=>S.pts>=1e8],['all10','福の大海','生涯の福豆を100億粒にする',5,()=>S.asc.all>=1e10],
+ ['hand50','豆まき大明神','手投げをLv50にする',5,()=>lv('hand')>=50],['allw','豆武器ぜんぶ','豆武器をすべて持つ',3,()=>WEAPONS.every(w=>S.w[w.id])],
+ ['allb','豆ぜんぶ','豆の種類をすべて持つ',3,()=>hasBeans()>=BEANS.length],['niji50','七色のきわみ','虹色の福豆をLv50にする',5,()=>nijiLv()>=NIJIMAX],
+ ['pet50','頼れる仲間','豆柴・雉・猿をすべてLv50にする',3,()=>['shiba','kiji','saru'].every(k=>sl(k)>=50)],['evo','進化','お供を進化させる',2,()=>Object.keys(S.evo).length>0],
+ ['evo3','三獣そろう','お供を3匹とも進化させる',5,()=>Object.keys(S.evo).length>=3],['lim','限界突破','はじめて限界突破する',2,()=>Object.keys(S.asc.lim).length>0],
+ ['lim3','天井知らず','手投げを3段突破する',5,()=>limSt('hand')>=3],['mix','合わせ豆','豆を合わせて使う',1,()=>!!mixOn()],
+ ['inf30','無限の入り口','無限まめまきで Lv30',2,()=>infTop()>=30],['inf60','無限の道','無限まめまきで Lv60',4,()=>infTop()>=60],['inf100','無限の果て','無限まめまきで Lv100',6,()=>infTop()>=100],
+ ['dan','名人','段位「名人」になる',10,()=>infTop()>=200],['d1','今日の節分','今日の節分で遊ぶ',1,()=>S.daily.n>=1],['d7','七日の節分','今日の節分を7日遊ぶ',3,()=>S.daily.n>=7],['d30','節分の常連','今日の節分を30日遊ぶ',8,()=>S.daily.n>=30],
+ ['zk','鬼図鑑','すべての鬼を倒す',3,()=>Object.keys(ONI).every(k=>S.zk[k])],['zk10','金の図鑑','鬼図鑑の金の枠を10種類',5,()=>zkG>=10],
+ ['wk','極めし者','どれかの豆武器の熟練を「極」にする',3,()=>Object.values(S.wk).some(v=>v>=1e4)],['blog','大物帳','無限まめまきで大物をすべて倒す',4,()=>BOSS.flat().every(k=>S.blog[k])],
+ ['reb5','鬼神再戦','大物の再戦で★5に勝つ',3,()=>Object.values(S.reb).some(r=>r.s>=5)],['rebA','再戦の覇者','すべての大物に★5で勝つ',10,()=>REB.every((r,i)=>S.reb[i]&&S.reb[i].s>=5)],
+ ['sb1','しばりの証','しばりを達成する',3,()=>sbN()>=1],['sb4','しばりの達人','しばりをすべて達成する',8,()=>sbN()>=SHIBARI.length],
+ ['combo','百連続','鬼を100体続けて倒す',2,()=>false],['look','おしゃれ','見た目を変える',1,()=>!!(S.look.hero||S.look.fence)]].map(([id,n,d,r,ok])=>({id,n,d,r,ok}));
+const AC=Object.fromEntries(ACH.map(a=>[a.id,a]));
+let toastT=0;
+function toast(h){const t=$('toast');t.innerHTML=h;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+function achGet(id){const a=AC[id];if(!a||S.ach[id]||G.mode==='title')return;S.ach[id]=1;S.asc.mame+=a.r;Snd.play('buy');const m='実績「'+a.n+'」　年豆 +'+a.r;toast(m);if(G.mode==='shop'){const q=$('shopMsg');q.textContent=(q.textContent?q.textContent+'　':'')+m}}
+function checkAch(){if(G.mode==='title')return;for(const a of ACH)if(!S.ach[a.id]&&a.ok())achGet(a.id)}
+/* 再戦。大物の組（同じ組は一つ）と、その組がはじめて出る波 */
+const REB=(()=>{const seen=new Set(),o=[];BOSSES.forEach((g,i)=>{const k=g.join();if(!seen.has(k)){seen.add(k);o.push({ids:g,w:(i+1)*5})}});return o})(),REBK=1.6;
+function startReb(i,st){const r=REB[i],rec=S.reb[i]||{s:0};if(!r||S.best<r.w||!(st>=1&&st<=Math.min(5,rec.s+1)))return;endInf();
+  const w0=S.wave,hp0=S.hp>0?S.hp:maxHp();clearField();G.reb={i,st,w0,hp0,t:0,k:Math.pow(REBK,st-1)};S.wave=r.w;S.hp=maxHp();G.ult=0;G.q=r.ids.map((id,j)=>({t:1.2+j*2.5,id}));G.wt=0;G.endT=0;G.pets=[];G.daruma=darN(sl('daruma'));
+  setTheme(stageOf(r.w),false);syncFences(true);G.mode='play';closeAll();buildSlots();refresh();banner('再戦　★'+st+'<br><small>'+r.ids.map(id=>ONI[id].name).join('・')+'</small>');G.say=1.6}
+function endReb(){const R=G.reb;if(!R)return;S.wave=R.w0;S.hp=Math.min(R.hp0,maxHp());G.reb=null}
+function rebWin(){const R=G.reb,r=REB[R.i],t=Math.max(1,Math.floor(R.t)),rec=S.reb[R.i]||{s:0,t:0},p=waveRew(r.w)*R.st;let nw='',m=0;endReb();gain(p);
+  if(R.st>rec.s){rec.s=R.st;rec.t=t;nw='はじめて★'+R.st+'に勝った！';if(R.st===5){S.asc.mame+=1;m=1}}else if(R.st===rec.s&&t<rec.t){rec.t=t;nw='★'+R.st+'の新記録！'}
+  S.reb[R.i]=rec;clearField();G.mode='clear';checkAch();save();Snd.play('win');
+  card('<h2>再戦、勝利！</h2><p>'+r.ids.map(id=>ONI[id].name).join('・')+'　★'+R.st+'　'+mmss(t)+(nw?'<br>'+nw:'')+'</p><dl class="keys"><dt>福豆</dt><dd>+'+p+'粒</dd>'+(m?'<dt>年豆</dt><dd>+1粒</dd>':'')+'<dt>★'+rec.s+'の最速</dt><dd>'+mmss(rec.t)+'</dd></dl><div class="row">'+(R.st<5?'<button class="px go" data-a="reb" data-id="'+R.i+':'+(R.st+1)+'" data-f>★'+(R.st+1)+'に挑む</button>':'')+'<button class="px" data-a="reb" data-id="'+R.i+':'+R.st+'">もう一度</button><button class="px" data-a="yk" data-id="reb">再戦の一覧</button><button class="px" data-a="home">タイトルに戻る</button></div>');refresh()}
+function rebLose(){const R=G.reb;endReb();clearField();save();card('<h2>福が逃げた…</h2><p>再戦は負け。'+REB[R.i].ids.map(id=>ONI[id].name).join('・')+'　★'+R.st+'</p><div class="row"><button class="px go" data-a="reb" data-id="'+R.i+':'+R.st+'" data-f>もう一度</button><button class="px" data-a="yk" data-id="reb">再戦の一覧</button><button class="px" data-a="home">タイトルに戻る</button></div>');refresh()}
+/* 見た目 */
+function drawPost(c){const p=new Pix(7,23);p.rect(1,1,5,22,c[0]).rect(1,1,2,22,c[1]).rect(5,1,1,22,c[2]).rect(1,0,5,2,c[3]).rect(1,11,5,1,c[2]).rect(0,6,7,2,'#6b3d28').rect(0,17,7,2,'#6b3d28');return p.canvas()}
+function applyLook(){const L=k=>LOOKS.find(x=>x.id===S.look[k])||LOOKS.find(x=>x.k===k);heroC=L('hero').col;heroA=[0,1,2,3].map(i=>drawHero(i,heroC));postA=drawPost(L('fence').col)}
+function lookBuy(id){const o=LOOKS.find(x=>x.id===id);if(!o)return;const own=!o.c||S.look.own[id];
+  if(!own){if(S.asc.mame<o.c){Snd.play('no');ykCard('look','年豆が'+(o.c-S.asc.mame)+'粒足りない');return}S.asc.mame-=o.c;S.look.own[id]=1}
+  S.look[o.k]=o.c?id:'';applyLook();Snd.play('buy');checkAch();save();ykCard('look',o.n+(own?'にした':'を手に入れた！'))}
+/* 合わせ臼 */
+const usuCost=()=>r5(8000*cutS());let usuUrl='';
+function usuArt(){return'<article class="it'+(S.usu?' eq':'')+'"><div class="ic"><img alt="" src="'+usuUrl+'" width="55" height="52"></div><div><h3><small>あわせうす</small>合わせ臼</h3></div><p>二つめの豆を合わせて、その特別な効果ものせる。会心やポン！のように数で表す効果は半分、威力と福豆の倍率はのらない。</p>'+
+  (S.usu?'<div class="st up"><span>'+(mixOn()?'いま：'+BP[S.bean].name+' ＋ '+BP[S.bean2].name:'豆の「合わせる」で、二つめの豆を選ぶ')+'</span></div>':'')+'<div class="b">'+(S.usu?S.bean2?'<button class="px" data-a="mix" data-id="'+S.bean2+'">合わせるのをやめる</button>':'<button class="px" aria-disabled="true" data-id="usu">持っている</button>':sbNo('usu')?'<button class="px" aria-disabled="true" data-id="usu">しばり中</button>':buyBtn('usu','usu',usuCost(),'買う'))+'</div></article>'}
+/* やりこみの札 */
+const zkUrl={},oniUrl=id=>zkUrl[id]||(zkUrl[id]=url(oniArt(id).fr[0]));
+const YK=[['ach','実績'],['zk','鬼図鑑'],['wk','熟練'],['blog','大物帳'],['reb','再戦'],['look','見た目']];
+function ykCard(pg='ach',msg=''){pg=YK.some(y=>y[0]===pg)?pg:'ach';let h='',sum='';
+  if(pg==='ach'){const n=ACH.filter(a=>S.ach[a.id]).length;sum='実績 '+n+' / '+ACH.length;h='<div class="yk wide">'+ACH.map(a=>'<div class="'+(S.ach[a.id]?'ok':'no2')+'"><b>'+(S.ach[a.id]?'✓ ':'')+a.n+'</b><span>'+a.d+'</span><small>ごほうび 年豆 +'+a.r+'</small></div>').join('')+'</div>'}
+  else if(pg==='zk'){const ks=Object.keys(ONI),seen=ks.filter(k=>S.zk[k]).length;sum='見つけた鬼 '+seen+' / '+ks.length+'　金の枠 '+zkG+'種類（もらえる福豆 +'+zkG+'%）';
+    h='<div class="yk">'+ks.map(k=>{const n=S.zk[k]||0,g=n>=1e3?3:n>=100?2:n>=10?1:0,d=ONI[k];return'<div class="'+(g?'g'+g:'')+'"><span class="im'+(n?'':' sh')+'"><img alt="" src="'+oniUrl(k)+'" style="height:'+Math.min(58,oniArt(k).fr[0].height*2)+'px"></span><b>'+(n?d.name:'？？？')+'</b><small>'+(n?bigN(n)+'体'+(d.boss?'　大物':'')+(d.tip?'<br>'+d.tip:''):'まだ倒していない')+'</small></div>'}).join('')+'</div><p class="swn">10体で銅、100体で銀、1000体で金の枠。金の鬼1種類ごとに、もらえる福豆 +1%</p>'}
+  else if(pg==='wk'){sum='倒した鬼は、そのとき持っていた豆武器の熟練になる';h='<div class="yk">'+WEAPONS.map(w=>{const n=S.wk[w.id]||0,r=wkR(w.id),nx=[100,1e3,1e4][r];return'<div class="'+(r?'g'+r:'no2')+'"><span class="im"><img alt="" src="'+gunUrl[w.id]+'" style="height:'+GUN_ART[w.id].img.height*2+'px"></span><b>'+w.name+(r?' <span class="wkm">'+WKM[r]+'</span>':'')+'</b><small>'+bigN(n)+'体'+(r?'　威力 +'+Math.round((wkK(w.id)-1)*100)+'%':'')+(nx?'<br>次の印まで '+bigN(nx-n)+'体':'<br>極めた！')+'</small></div>'}).join('')+'</div><p class="swn">100体「慣」+3%、1000体「熟」+6%、10000体「極」+10% の威力</p>'}
+  else if(pg==='blog'){sum='段位 '+(danOf(infTop())||'まだなし')+'　（無限まめまきの一番高いLv '+infTop()+'）';h='<div class="yk">'+BOSS.flat().map(k=>{const L=S.blog[k]||0;return'<div class="'+(L?'ok':'')+'"><span class="im'+(L?'':' sh')+'"><img alt="" src="'+oniUrl(k)+'" style="height:'+Math.min(58,oniArt(k).fr[0].height*2)+'px"></span><b>'+(L?ONI[k].name:'？？？')+'</b><small>'+(L?'Lv'+L+'で倒した':'無限まめまきで倒すと記録される')+'</small></div>'}).join('')+'</div><p class="swn">段位　'+DAN.map(([l,n])=>'Lv'+l+' '+n).join('・')+'</p>'}
+  else if(pg==='reb'){sum='たどりついた大物と、もう一度戦える。★1つごとに体力 ×'+REBK;h='<div class="yk wide">'+REB.map((r,i)=>{const ok=S.best>=r.w,rec=S.reb[i]||{s:0,t:0};return'<div class="'+(!ok?'no2':rec.s>=5?'g3':rec.s?'ok':'')+'"><span class="im'+(ok?'':' sh')+'" style="display:flex;gap:4px;justify-content:center">'+r.ids.map(k=>'<img alt="" src="'+oniUrl(k)+'" style="height:'+Math.min(58,oniArt(k).fr[0].height*2)+'px">').join('')+'</span><b>'+(ok?r.ids.map(k=>ONI[k].name).join('・'):'？？？')+'</b><small>第'+r.w+'波の大物'+(rec.s?'　★'+rec.s+'の最速 '+mmss(rec.t):'')+'</small>'+(ok?'<div class="st2">'+[1,2,3,4,5].map(st=>'<button class="px'+(st<=rec.s?' gr':'')+'" data-a="reb" data-id="'+i+':'+st+'"'+(st>rec.s+1?' aria-disabled="true"':'')+'>★'+st+'</button>').join('')+'</div>':'<small>第'+r.w+'波にたどりつくと戦える</small>')+'</div>'}).join('')+'</div>'}
+  else{sum='年豆 '+S.asc.mame+'粒　強さは変わらない';h='<div class="yk">'+LOOKS.map(o=>{const own=!o.c||S.look.own[o.id],on=(S.look[o.k]||LOOKS.find(x=>x.k===o.k).id)===o.id;return'<div class="'+(on?'ok':'')+'"><span class="im"><span style="display:block;width:44px;height:30px;background:'+o.col[0]+';box-shadow:inset 8px 0 0 '+o.col[1]+',0 0 0 2px #2b1020"></span></span><b>'+o.n+'</b><small>'+(o.k==='hero'?'法被の色':'竹垣の色')+'</small>'+(on?'<button class="px" aria-disabled="true" data-id="'+o.id+'">使用中</button>':'<button class="px'+(own?'':' go')+'" data-a="look" data-id="'+o.id+'"'+(!own&&S.asc.mame<o.c?' aria-disabled="true"':'')+'>'+(own?'これにする':'買う '+o.c+'年豆')+'</button>')+'</div>'}).join('')+'</div>'}
+  card('<h2>やりこみ</h2><div class="row ykt" data-yk>'+YK.map(([k,n])=>'<button class="px" data-a="yk" data-id="'+k+'" aria-pressed="'+(k===pg)+'"'+(k===pg?' data-f':'')+'>'+n+'</button>').join('')+'</div><p class="swn">'+(msg||sum)+'</p>'+h+'<div class="row"><button class="px" data-a="home">もどる</button></div>')}
 /* ----- 年越し ----- */
 const ascSeen=()=>S.asc.n>0||S.asc.mame>0,ascPct=t=>ascPer()*t;
 const blessIc=b=>{const[k,v]=b.icon.split(':');return k==='b'?'<img alt="" src="'+beanUrl[v]+'" width="66" height="60">':k==='s'?'<img alt="" src="'+supUrl[v].u+'" width="'+supUrl[v].w*2.5+'" height="'+supUrl[v].h*2.5+'">':px(gunUrl[v],GUN_ART[v].img,2.4)};
-function blessPage(){return BLESS.map(b=>{const l=bu(b.id),mx=b.c.length,c=b.c[l];
-  return'<article class="it'+(l?'':' no')+'"><div class="ic">'+blessIc(b)+'</div><div><h3>'+b.name+(l&&mx>1?' Lv'+l:'')+'</h3><div class="st"><span>Lv '+l+' / '+mx+'</span></div></div><p>'+b.desc+'</p><div class="st up"><span>'+b.n+' '+b.fx(l)+(l<mx?' → '+b.fx(l+1):'')+'</span></div><div class="b">'+
+function blessPage(){const ord=[];for(const b of BLESS)if(!b.req){ord.push(b);for(const c of BLESS)if(c.req&&c.req[0]===b.id)ord.push(c)}
+  return ord.map(b=>{const l=bu(b.id),mx=b.c.length,c=b.c[l],pa=b.req&&BL[b.req[0]];
+  if(pa&&bu(pa.id)<b.req[1])return'<article class="it no"><div class="ic">'+blessIc(b)+'</div><div><h3><small>ご利益の木</small>？？？</h3></div><p>「'+pa.name+'」を'+(pa.c.length>1?'Lv'+b.req[1]+'まで':'')+'授かると、この先のご利益が現れる。</p></article>';
+  return'<article class="it'+(l?'':' no')+'"><div class="ic">'+blessIc(b)+'</div><div><h3>'+(pa?'<small>「'+pa.name+'」の先</small>':'')+b.name+(l&&mx>1?' Lv'+l:'')+'</h3><div class="st"><span>Lv '+l+' / '+mx+'</span></div></div><p>'+b.desc+'</p><div class="st up"><span>'+b.n+' '+b.fx(l)+(l<mx?' → '+b.fx(l+1):'')+'</span></div><div class="b">'+
     (l>=mx?'<button class="px" aria-disabled="true" data-id="'+b.id+'">授かりきった</button>':'<button class="px go" data-a="bless" data-id="'+b.id+'"'+(S.asc.mame<c?' aria-disabled="true"':'')+'>授かる '+c+'年豆</button>')+'</div></article>'}).join('')}
-const ascStat=()=>{const A=S.asc;return'<dl class="keys"><dt>年</dt><dd>'+A.toshi+'（威力・福豆 +'+ascPct(A.toshi)+'%）</dd><dt>年豆</dt><dd>'+A.mame+'粒</dd><dt>年越し</dt><dd>'+A.n+'回</dd><dt>次の年豆まで</dt><dd>福豆 あと'+nextToshi()+'粒</dd></dl>'};
+const ascStat=()=>{const A=S.asc;return'<dl class="keys"><dt>年</dt><dd>'+A.toshi+'（威力・福豆 +'+ascPct(A.toshi)+'%）</dd>'+(A.n?'<dt>干支</dt><dd>'+etoOf(A.n).n+'年　'+etoOf(A.n).d+'</dd>':'')+(A.sb?'<dt>しばり</dt><dd>'+sbOf(A.sb).name+'（第'+SBW+'波まで）</dd>':'')+(sbN()?'<dt>しばりの証</dt><dd>'+sbN()+'つ（威力・福豆 +'+5*sbN()+'%）</dd>':'')+'<dt>年豆</dt><dd>'+A.mame+'粒</dd><dt>年越し</dt><dd>'+A.n+'回</dd><dt>次の年豆まで</dt><dd>福豆 あと'+nextToshi()+'粒</dd></dl>'};
 function ascCard(){const A=S.asc,g=ascGain(),t=A.toshi,k=bu('kura');
   if(!canAsc()){card('<h2>年越し</h2><p>'+(S.wave<=ASCW?'この年のうちに第'+ASCW+'波をこえると、年越しができる（いまは第'+S.wave+'波）。':'まだ年豆がもらえない。もっと福豆を手に入れよう。')+'</p>'+ascStat()+'<div class="row"><button class="px go" data-a="home" data-f>もどる</button></div>');return}
-  card('<h2>年越し</h2><p>福豆・豆武器・守りとお供を手放し、第1波からやり直す。そのかわり年が上がり、年豆を授かる。先へ進めなくなってからのほうが、たくさん授かれる。</p><dl class="keys"><dt>授かる年豆</dt><dd>+'+g*ASCM+'粒</dd><dt>年</dt><dd>'+t+' → '+(t+g)+'（威力・福豆 +'+ascPct(t+g)+'%）</dd>'+(bu('chika')?(sw=>'<dt>近道</dt><dd>'+(sw>1?'第'+sw+'波から（福豆 '+scLump(sw)+'粒）':'第'+(SCUT[1]-1)+'波をこえると使える')+'</dd>')(scStart()):'')+'<dt>なくなる</dt><dd>福豆・豆武器・'+(k?'':'豆・')+'守りとお供・波</dd><dt>残る</dt><dd>年・年豆・ご利益・'+(k?'豆・':'')+'記録</dd></dl><div class="row"><button class="px ny" data-a="asc2">年越しする</button><button class="px" data-a="home" data-f>やめる</button></div>')}
+  card('<h2>年越し</h2><p>福豆・豆武器・守りとお供を手放し、第1波からやり直す。そのかわり年が上がり、年豆を授かる。先へ進めなくなってからのほうが、たくさん授かれる。</p><dl class="keys"><dt>授かる年豆</dt><dd>+'+g*ASCM+'粒</dd><dt>年</dt><dd>'+t+' → '+(t+g)+'（威力・福豆 +'+ascPct(t+g)+'%）</dd>'+(bu('chika')?(sw=>'<dt>近道</dt><dd>'+(sw>1?'第'+sw+'波から（福豆 '+scLump(sw)+'粒）':'第'+(SCUT[1]-1)+'波をこえると使える')+'</dd>')(scStart()):'')+'<dt>なくなる</dt><dd>福豆・豆武器・'+(k?'':'豆・')+'守りとお供・波</dd><dt>残る</dt><dd>年・年豆・ご利益・'+(k?'豆・':'')+'記録</dd><dt>次の干支</dt><dd>'+(e=>e.n+'年　'+e.d)(etoOf(A.n+1))+'</dd></dl>'+
+  '<p>しばり（第'+SBW+'波までしばると達成。年豆 +30 と、達成数×5%の威力・福豆）</p><div class="row">'+[{id:'',name:'しばらない'},...SHIBARI].map(x=>'<button class="px'+((G.sbPick||'')===x.id?' gr':'')+'" data-a="sbsel" data-id="sb'+x.id+'" aria-pressed="'+((G.sbPick||'')===x.id)+'" title="'+(x.desc||'')+'">'+x.name+(S.asc.sbw[x.id]?' ✓':'')+'</button>').join('')+'</div>'+
+  (G.sbPick?'<p class="swn">'+sbOf(G.sbPick).desc+'</p>':'')+
+  '<div class="row"><button class="px ny" data-a="asc2">年越しする</button><button class="px" data-a="home" data-f>やめる</button></div>')}
 /* 近道で始める波（その年にこえた波まで）と、とばした波のぶんの福豆 */
-const scStart=()=>{const l=bu('chika'),done=S.wave-1;let w=1;for(let i=1;i<=l;i++)if(SCUT[i]-1<=done)w=SCUT[i];return w},
+const scStart=()=>{const l=bu('chika')+bu('chika2'),done=S.wave-1;let w=1;for(let i=1;i<=l;i++)if(SCUT[i]-1<=done)w=SCUT[i];return w},
   scRef=w=>{const R=SCREF;for(let i=1;i<R.length;i++)if(w<=R[i][0]){const[a,p]=R[i-1],[b,q]=R[i];return p?p*Math.pow(q/p,(w-a)/(b-a)):q*(w-a)/(b-a)}const[a,p]=R[R.length-2],[b,q]=R[R.length-1];return q*Math.pow(q/p,(w-b)/(b-a))},
   scLump=sw=>{const A=S.asc,k=sw-1;if(A.mile[k])return A.mile[k];
     // 記録がなければ、記録のある一番近い上の波（なければ今の波と今年の稼ぎ）から、伸び方で見積もる
     const up=Object.keys(A.mile).map(Number).filter(w=>w>k).sort((a,b)=>a-b)[0],w0=up||S.wave-1,y0=up?A.mile[up]:A.yr;return Math.max(0,Math.round(y0*scRef(k)/scRef(w0)))};
 /* 年越し。ご利益のぶん、はじめから少し持たせる。直前のデータは「前のデータにもどす」で一度だけもどせる */
 function ascend(){if(!canAsc())return;const A=S.asc,g=ascGain(),t0=A.toshi,sw=scStart(),lump=sw>1?scLump(sw):0;keepOld();endInf();
-  A.toshi+=g;A.mame+=g*ASCM;A.n++;A.yr=lump;A.mile=sw>1?{[sw-1]:lump}:{};const c=2*bu('chiku');
-  const o={...S,pts:[0,500,5000,50000][bu('tane')]+lump,wave:sw,w:{hand:[1,5,10,15][bu('kaden')]},bl:{},sup:c?{fence:c,wall:c}:{},cur:'hand',belt:['hand']};
-  if(!bu('kura')){o.b=['soy'];o.bean='soy'}
+  A.toshi+=g;A.mame+=g*ASCM;A.n++;A.yr=lump;A.mile=sw>1?{[sw-1]:lump}:{};A.sb=sbOf(G.sbPick)?G.sbPick:'';G.sbPick='';const c=A.sb==='nofence'?0:2*bu('chiku');
+  const o={...S,pts:[0,500,5000,50000][bu('tane')]+[0,2e5,1e6,5e6][bu('tane2')]+lump,wave:sw,w:{hand:Math.max([1,5,10,15][bu('kaden')],[0,20,25][bu('kaden2')])},bl:{},sup:c?{fence:c,wall:c}:{},cur:'hand',belt:['hand'],evo:{},bean2:''};
+  if(!bu('kura')||A.sb==='soy'){o.b=['soy'];o.bean='soy';o.usu=0}
   S=o;S.hp=maxHp();G.cur='hand';G.ult=0;G.pets=[];clearField();buildSlots();hudV='';save();lsSet(BAK,memSave);Snd.play('ult');
-  card('<h2>あけまして、福は内！</h2><p>'+A.n+'度目の年越し。年が'+t0+'から'+A.toshi+'になり、年豆を'+g*ASCM+'粒授かった。</p><p>威力・福豆 +'+ascPct(A.toshi)+'%で、'+(sw>1?'近道して第'+sw+'波から新しい年をはじめよう。とばした波のぶん、福豆を'+lump+'粒持っていく。':'第1波から新しい年をはじめよう。')+'</p><div class="row"><button class="px go" data-a="goriyaku" data-f>ご利益を授かる</button></div>');refresh()}
+  card('<h2>あけまして、福は内！</h2><p>'+A.n+'度目の年越し。年が'+t0+'から'+A.toshi+'になり、年豆を'+g*ASCM+'粒授かった。今年は'+etoOf(A.n).n+'年（'+etoOf(A.n).d+'）。'+(A.sb?'しばりは「'+sbOf(A.sb).name+'」。':'')+'</p><p>威力・福豆 +'+ascPct(A.toshi)+'%で、'+(sw>1?'近道して第'+sw+'波から新しい年をはじめよう。とばした波のぶん、福豆を'+lump+'粒持っていく。':'第1波から新しい年をはじめよう。')+'</p><div class="row"><button class="px go" data-a="goriyaku" data-f>ご利益を授かる</button></div>');refresh()}
 /* お賽銭箱。10分以上あけて開くと、あいだの福豆を受けとる */
 function saisen(){const l=bu('saisen');if(!l||!S.t||G.mode!=='title'||$('card').classList.contains('on'))return;const h=Math.min((Date.now()-S.t)/36e5,[0,4,8,12,18,24][l]);if(!(h>=1/6))return;
-  const p=Math.round((S.asc.last||waveRew(S.wave)*10)*5*h);gain(p);save();Snd.play('buy');noteCard('お賽銭箱','留守のあいだに、お賽銭で福豆が'+p+'粒たまっていた（'+(h>=1?Math.floor(h)+'時間':'')+Math.floor(h*60%60)+'分ぶん）。')}
+  const p=Math.round((S.asc.last||waveRew(S.wave)*10)*5*h*(1+bu('saisen2')));gain(p);save();Snd.play('buy');noteCard('お賽銭箱','留守のあいだに、お賽銭で福豆が'+p+'粒たまっていた（'+(h>=1?Math.floor(h)+'時間':'')+Math.floor(h*60%60)+'分ぶん）。')}
 function newGame(){G.inf=null;keepOld();S=fresh();G.cur='hand';G.ult=0;G.pets=[];buildSlots();startWave(1)}
-function toTitle(){endInf();autosave();clearField();closeAll();G.mode='title';setTheme(0);const has=load();$('bExp').hidden=!has;{const r=S.inf||{},q=S.infS||{},f=(n,r)=>n+'　'+mmss(r.t||0)+'　Lv'+(r.L||0)+'　'+(r.k||0)+'体';const A=S.asc,ay=has&&(A.n>0||S.wave>ASCW);$('rec').hidden=!(has&&(r.t||q.t||ay));$('rec').innerHTML=[ay&&'年 '+A.toshi+'（威力・福豆 +'+ascPct(A.toshi)+'%）　年豆 '+A.mame+'粒'+(canAsc()?'　年越しで年豆 +'+ascGain()*ASCM:''),r.t&&f('無限まめまきの記録',r),q.t&&f('スーパー豆まきの記録',q)].filter(Boolean).join('<br>');$('bAsc').hidden=!ay}$('bCont').hidden=$('bShopT').hidden=!has;hudV='';$('bCont').textContent='第'+S.wave+'波から';$('bNew').textContent=has?'はじめから':'はじめる';$('bNew').className=has?'px':'px go';$('title').classList.add('on');pose();refresh();buildSlots();menuOpen();syncRun()}
+function toTitle(){endInf();endReb();autosave();clearField();closeAll();G.mode='title';setTheme(0,false);const has=load();applyLook();$('bExp').hidden=!has;{const r=S.inf||{},q=S.infS||{},f=(n,r)=>n+'　'+mmss(r.t||0)+'　Lv'+(r.L||0)+'　'+(r.k||0)+'体';const A=S.asc,ay=has&&(A.n>0||S.wave>ASCW);$('rec').hidden=!(has&&(r.t||q.t||ay||A.n));$('bYk').hidden=!has;$('rec').innerHTML=[ay&&'年 '+A.toshi+'（威力・福豆 +'+ascPct(A.toshi)+'%）　年豆 '+A.mame+'粒'+(canAsc()?'　年越しで年豆 +'+ascGain()*ASCM:''),has&&A.n>0&&etoOf(A.n).n+'年（'+etoOf(A.n).d+'）'+(A.sb?'　しばり「'+sbOf(A.sb).name+'」':''),has&&infTop()>=10&&'段位　'+danOf(infTop()),r.t&&f('無限まめまきの記録',r),q.t&&f('スーパー豆まきの記録',q)].filter(Boolean).join('<br>');$('bAsc').hidden=!ay}$('bCont').hidden=$('bShopT').hidden=!has;hudV='';$('bCont').textContent=waveName(S.wave)+'から';$('bNew').textContent=has?'はじめから':'はじめる';$('bNew').className=has?'px':'px go';$('title').classList.add('on');pose();refresh();buildSlots();menuOpen();syncRun()}
 function pose(){for(const[id,x,y]of[['grn',.7,0],['red',.6,.5],['blu',.84,.6],['kid',.47,.85],['yel',.93,1]]){const e=spawn(id,W*x,GY+26+y*(H*.77-GY-26));e.an=R()*4}G.aim={x:W*.55,y:H*.72}}
 function pause(){if(G.mode!=='play')return;G.mode='pause';G.down=false;card('<h2>ひと休み</h2><dl class="keys kb-keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>カーソルを動かしてねらう</dd><dt><kbd>Enter</kbd><kbd>J</kbd></dt><dd>カーソルの場所へ豆まき</dd><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>その方向へ豆まき</dd><dt><kbd>←</kbd></dt><dd>竹垣に一番近い鬼をねらう</dd><dt><kbd>Tab</kbd><kbd>Q</kbd><kbd>E</kbd><kbd>1</kbd>〜<kbd>0</kbd></dt><dd>武器の持ちかえ（<kbd>Shift</kbd>+<kbd>Tab</kbd>で逆順）</dd><dt><kbd>Z</kbd></dt><dd>必殺「鬼は外」　豆の雨で鬼をけずる</dd><dt><kbd>X</kbd></dt><dd>必殺「福は内」　福と竹垣を直し、福豆をふらせる</dd><dt><kbd>C</kbd></dt><dd>必殺「鬼やらい」　鬼を押し返す。大物によく効く</dd><dt><kbd>B</kbd><kbd>M</kbd><kbd>P</kbd></dt><dd>豆屋・音・休む</dd></dl><p>進みぐあいは自動で保存されます</p><div class="row"><button class="px go" data-a="resume">つづける</button><button class="px" data-a="shop2">豆屋</button><button class="px" data-a="home">タイトルに戻る</button></div>')}
 function swap(d,fast){const own=belt(),i=own.findIndex(w=>w.id===G.cur);if(own.length>1||i<0)pickW(own[(i+d+own.length)%own.length].id,fast)}
@@ -2004,6 +2177,7 @@ $('bCont').onclick=()=>openShop('おかえり！');
 $('bInf').onclick=infCard;
 $('bFull').hidden=!document.fullscreenEnabled;$('bFull').onclick=goFull;
 $('bData').onclick=()=>dataCard();
+$('bYk').onclick=()=>ykCard();
 $('bExp').onclick=exportMame;$('bImp').onclick=()=>$('fImp').click();
 $('fImp').onchange=e=>{const f=e.target.files[0];e.target.value='';importMame(f)};
 addEventListener('dragover',e=>e.preventDefault());
@@ -2051,7 +2225,7 @@ function loop(t){const dt=Math.min(.033,(t-last)/1000||.016);last=t;
   taps.clear();
   draw();hudTick();requestAnimationFrame(loop)}
 function start(d){
-  hosoA=[drawHoso(0),drawHoso(1)];shipA=drawShip();heroA=[0,1,2,3].map(drawHero);dogA=[drawDog(0),drawDog(1)];kijiA=[drawKiji(0),drawKiji(1)];saruA=[drawSaru(0),drawSaru(1)];darumaA=supIcon('daruma');{const p=new Pix(7,23);p.rect(1,1,5,22,'#5d8f3e').rect(1,1,2,22,'#a6cf62').rect(5,1,1,22,'#3a6630').rect(1,0,5,2,'#d6e89a').rect(1,11,5,1,'#3a6630').rect(0,6,7,2,'#6b3d28').rect(0,17,7,2,'#6b3d28');postA=p.canvas()}iw=supIcon('iwashi');
+  hosoA=[drawHoso(0),drawHoso(1)];shipA=drawShip();heroA=[0,1,2,3].map(drawHero);dogA=[drawDog(0),drawDog(1)];kijiA=[drawKiji(0),drawKiji(1)];saruA=[drawSaru(0),drawSaru(1)];darumaA=supIcon('daruma');postA=drawPost(LOOKS[6].col);evoA={shiba:dogA.map(goldOf),kiji:kijiA.map(goldOf),saru:saruA.map(goldOf)};{const p=new Pix(22,21);p.ell(11,15,10,5.4,INK).ell(11,14.6,9,4.6,'#8a5230').rect(2,6,18,9,'#8a5230').rect(2,6,18,2,'#b87a45').ell(11,6,9,3,'#5a3420').ell(11,6,7,2,'#2b1020');for(const[x,y]of[[8,5],[12,6],[14,5]])p.ell(x,y,1.6,1.2,'#f0c060');p.line(15,1,20,6,'#b87a45',2);usuUrl=url(p.canvas())}iw=supIcon('iwashi');
   for(const w of WEAPONS)gunUrl[w.id]=url(GUN_ART[w.id].img);for(const b of BEANS)beanUrl[b.id]=url(beanIcon(b));for(const s of SUPPORTS){const c=supIcon(s.id);supUrl[s.id]={u:url(c),w:c.width,h:c.height}}
   const bi=url(beanIcon(BEANS[0]));$('ptsIc').src=$('shopIc').src=bi;for(const m of document.querySelectorAll('.mi'))m.src=bi;
   // 地の模様（豆と柊）
