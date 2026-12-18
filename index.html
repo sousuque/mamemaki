@@ -1166,11 +1166,11 @@ function supInfo(id,l){
   return'<div class="st up"><span>'+a+'</span>'+(b?'<span class="pk">'+b+'</span>':'')+'</div>'}
 /* 武器の強化。1Lvごとに威力+30%、装填時間-7%。Lv5・10・15で特別な効果 */
 /* 手投げだけは別格。Lv30まで上がり、Lv15からは1Lvごとに威力1.37倍。Lv27から全武器で一番強くなる */
-const MAXLV=40,HANDMAX=50,maxLv=id=>(id==='hand'?HANDMAX:MAXLV)+5*limSt(id),handN=l=>l>=50?8:l>=40?6:l>=30?5:l>=20?3:l>=5?2:1,handPc=l=>l>=35?999:l>=20?5:l>=10?3:1,
-  wName=w=>w.id!=='hand'?w.name:lv('hand')>=50?'豆まき大明神':lv('hand')>=30?'豆神の手':lv('hand')>=20?'達人の手投げ':lv('hand')>=10?'名人の手投げ':w.name;
+const MAXLV=60,HANDMAX=70,GCAP=40,maxLv=id=>(id==='hand'?HANDMAX:MAXLV)+5*limSt(id),handN=l=>l>=60?10:l>=50?8:l>=40?6:l>=30?5:l>=20?3:l>=5?2:1,handPc=l=>l>=35?999:l>=20?5:l>=10?3:1,
+  wName=w=>w.id!=='hand'?w.name:lv('hand')>=70?'豆まき大明神・極':lv('hand')>=50?'豆まき大明神':lv('hand')>=30?'豆神の手':lv('hand')>=20?'達人の手投げ':lv('hand')>=10?'名人の手投げ':w.name;
 const BULLET={throw:1,gun:1,lob:1,rocket:1,boomer:1};
 /* 恵方巻の大きさ。Lv1 で 38x20、Lv18 で 174x57、Lv40 で 262x79 ドット */
-const rollSize=l=>({len:38+(Math.min(l,18)-1)*8+Math.max(0,l-18)*4,th:Math.round(20+(Math.min(l,18)-1)*2.15+Math.max(0,l-18))});
+const rollSize=l=>(l=Math.min(l,GCAP),{len:38+(Math.min(l,18)-1)*8+Math.max(0,l-18)*4,th:Math.round(20+(Math.min(l,18)-1)*2.15+Math.max(0,l-18))});
 /* 武器ごとの育ち方。Lvを上げるほど、その武器らしいところが伸びる
    k=伸びるもの n=店に出す名前 f=Lv-1 から値を出す式 u=単位 d=小数の桁
    k が 'blast' のものは f が爆発半径にかける倍率で、店には直径を出す */
@@ -1209,17 +1209,17 @@ const GROW={
 };
 /* ブラックホー豆は、最後の爆発もLvで強くなる（威力がこの倍率、広さはその伸びの1割） */
 const holePow=l=>1+.15*(l-1);
-const grow=(id,l=lv(id))=>GROW[id].f(l-1),up=(id,k,z)=>GROW[id]&&GROW[id].k===k?grow(id):z;
-function growInfo(w){const o=GROW[w.id];if(!o)return'';const q=S.w[w.id],show=l=>o.k==='blast'?blastOf(w.id,l)*2:(o.f(l-1)+(/pierce|bounce/.test(o.k)&&l>=10?1:0)+(w.id==='shot'?3*((l>=15)+(l>=30)):0))*(o.m||1),
+const grow=(id,l=lv(id))=>GROW[id].f(Math.min(l,GCAP)-1),up=(id,k,z)=>GROW[id]&&GROW[id].k===k?grow(id):z;
+function growInfo(w){const o=GROW[w.id];if(!o)return'';const q=S.w[w.id],show=l=>o.k==='blast'?blastOf(w.id,l)*2:(o.f(Math.min(l,GCAP)-1)+(/pierce|bounce/.test(o.k)&&l>=10?1:0)+(w.id==='shot'?3*((l>=15)+(l>=30)):0))*(o.m||1),
   tx=l=>show(l).toFixed(o.k==='blast'?0:o.d||0),a=tx(q),b=q<maxLv(w.id)?tx(q+1):a,hp=l=>holePow(l).toFixed(2);return'<span class="gr">'+o.n+' '+a+(a!==b?' → '+b:'')+(o.u||'')+'</span>'+(w.id==='hole'?'<span class="gr">爆発力 '+hp(q)+(q<maxLv(w.id)?' → '+hp(q+1):'')+'倍</span>':'')}
 // 装填の短さ。CIBSとト豆ホークは装填が長いので、Lvでより大きく縮み、Lv40（最大）で最短になる
 const FASTRE={cibs:1,hawk:1},reMul=id=>(FASTRE[id]?Math.max(.12,Math.pow(.947,lv(id)-1)):Math.max(.36,Math.pow(.93,lv(id)-1)))*(id!=='hand'&&lv(id)>=20?.8:1),
-  lvMul=id=>{const w=WP[id],l=lv(id);if(id==='hand')return Math.pow(1.16,Math.min(l,15)-1)*Math.pow(1.37,clamp(l-15,0,15))*Math.pow(1.2,Math.max(0,l-30));return(1+.3*(Math.min(l,15)-1))*Math.pow(1.12,Math.max(0,l-15))*(l>=30&&!BULLET[w.type]?1.5:1)*(l>=40?2:1)*(l>=5&&!w.mag&&!w.blast?1.2:1)*(l>=10&&!w.blast&&!BULLET[w.type]?1.2:1)*(l>=15&&!BULLET[w.type]?1.5:1)*(w.type==='roll'?1+.06*(Math.min(l,15)-1):1)},
+  lvMul=id=>{const w=WP[id],l=lv(id);if(id==='hand')return Math.pow(1.16,Math.min(l,15)-1)*Math.pow(1.37,clamp(l-15,0,15))*Math.pow(1.2,Math.max(0,l-30));return(1+.3*(Math.min(l,15)-1))*Math.pow(1.12,Math.max(0,l-15))*(l>=30&&!BULLET[w.type]?1.5:1)*(l>=40?2:1)*(l>=50?1.5:1)*(l>=60?2:1)*(l>=5&&!w.mag&&!w.blast?1.2:1)*(l>=10&&!w.blast&&!BULLET[w.type]?1.2:1)*(l>=15&&!BULLET[w.type]?1.5:1)*(w.type==='roll'?1+.06*(Math.min(l,15)-1):1)},
   magOf=id=>Math.round(WP[id].mag*(lv(id)>=20?2:lv(id)>=5?1.5:1)),
   blastOf=(id,l=lv(id))=>(WP[id].blast||0)*(l>=5?1.15:1)*(l>=10?1.15:1)*(GROW[id]&&GROW[id].k==='blast'?grow(id,l):1),
   extra=id=>BULLET[WP[id].type]?(lv(id)>=15?1:0)+(lv(id)>=30?1:0):0;
-function perk(w,l){if(w.id==='hand'){const n=[[5,'二粒いっぺんに投げる'],[10,'豆が鬼を三体まで貫く'],[15,'豆が当たると弾ける'],[20,'三粒になって鬼を追い、五体まで貫く'],[25,'豆が燃え上がる'],[30,'「豆神の手」に目覚める'],[35,'盾も鎧も鬼も、すべて貫く「貫通豆」になる'],[40,'六粒いっぺんに投げる'],[50,'「豆まき大明神」になる']].find(v=>v[0]>l);return n?'Lv'+n[0]+'で'+n[1]:'豆の神、ここに降臨。'}
-  const n=[5,10,15,20,30,40].find(v=>v>l);if(!n&&l<maxLv(w.id))return'限界突破！ 1Lvごとに威力1.12倍';if(n>15)return'Lv'+n+'で'+(n===20?(w.mag?'装弾数2倍、':'')+'装填がさらに2割短くなる':n===30?(BULLET[w.type]?'同時発射がさらに増える':'威力さらに1.5倍'):'威力2倍');if(!n)return'すべての力を引き出した！';
+function perk(w,l){if(w.id==='hand'){const n=[[5,'二粒いっぺんに投げる'],[10,'豆が鬼を三体まで貫く'],[15,'豆が当たると弾ける'],[20,'三粒になって鬼を追い、五体まで貫く'],[25,'豆が燃え上がる'],[30,'「豆神の手」に目覚める'],[35,'盾も鎧も鬼も、すべて貫く「貫通豆」になる'],[40,'六粒いっぺんに投げる'],[50,'「豆まき大明神」になる'],[60,'十粒いっぺんに投げる'],[70,'「豆まき大明神・極」になる']].find(v=>v[0]>l);return n?'Lv'+n[0]+'で'+n[1]:l<maxLv(w.id)?'限界突破！ 1Lvごとに威力1.2倍':'豆の神、ここに降臨。'}
+  const n=[5,10,15,20,30,40,50,60].find(v=>v>l);if(!n&&l<maxLv(w.id))return'限界突破！ 1Lvごとに威力1.12倍';if(n===50||n===60)return'Lv'+n+'で威力さらに'+(n===50?'1.5':'2')+'倍';if(n>15)return'Lv'+n+'で'+(n===20?(w.mag?'装弾数2倍、':'')+'装填がさらに2割短くなる':n===30?(BULLET[w.type]?'同時発射がさらに増える':'威力さらに1.5倍'):'威力2倍');if(!n)return'すべての力を引き出した！';
   return'Lv'+n+'で'+(n===5?(w.mag?'装弾数1.5倍':w.blast?'範囲が広がる':'威力さらに1.2倍'):n===10?(w.blast?'範囲がさらに広がる':BULLET[w.type]?'鬼をもう一体貫く':'威力さらに1.2倍'):(BULLET[w.type]?'同時発射が増える':'威力さらに1.5倍'))}
 function upInfo(w){const l=S.w[w.id],base=w.mag?w.reload:1/w.rate,show=k=>{S.w[w.id]=k;const r=[Math.round(w.dmg*lvMul(w.id))+(w.id==='hand'&&handN(k)>1?'×'+handN(k)+'粒':''),(base*reMul(w.id)).toFixed(2)];S.w[w.id]=l;return r},a=show(l),b=l<maxLv(w.id)?show(l+1):null;
   return'<div class="st up"><span>威力 '+a[0]+(b?' → '+b[0]:'')+'</span><span>'+'装填 '+a[1]+(b?' → '+b[1]:'')+'秒</span>'+(w.type==='roll'?'<span>長さ '+rollSize(l).len+(b?' → '+rollSize(l+1).len:'')+'</span><span>太さ '+rollSize(l).th+(b?' → '+rollSize(l+1).th:'')+'</span>':'')+growInfo(w)+'<span class="pk">'+perk(w,l)+'</span></div>'}
@@ -1962,7 +1962,7 @@ function openShop(msg,to){fromT=G.mode==='title';back=G.mode==='play'?'play':to|
   $('next').textContent=S.wave%5===0&&back==='next'?'次は大物が来る。備えはいいか':S.wave>1&&stageOf(S.wave)!==stageOf(S.wave-1)&&back==='next'?'次の舞台は「'+THEMES[stageOf(S.wave)].name+'」':'';renderShop(true);menuOpen()}
 function titleShop(){if(G.mode==='title'&&!$('bShopT').hidden)openShop()}
 function leaveShop(){if(G.mode!=='shop')return;save();if(back==='play'){closeAll();G.mode='play';refresh()}else if(back==='inf')startInf();else{if(S.hp<=0)S.hp=maxHp();startWave(S.wave)}}
-const upCostAt=(w,l)=>w.id==='hand'?Math.round(60*Math.pow(1.3,l-1)/5)*5:Math.round((w.up||w.price*.4)*Math.pow(Math.min(l,15),.85)*Math.pow(1.28,Math.max(0,l-15))/5)*5,upCost=w=>r5(upCostAt(w,S.w[w.id]||1)*cutW()),
+const upCostAt=(w,l)=>w.id==='hand'?Math.round(60*Math.pow(1.3,l-1)/5)*5:Math.round((w.up||w.price*.4)*Math.pow(Math.min(l,15),.85)*Math.pow(1.28,clamp(l-15,0,25))*Math.pow(1.2,Math.max(0,l-40))/5)*5,upCost=w=>r5(upCostAt(w,S.w[w.id]||1)*cutW()),
   supCost=s=>r5(supAt(s,sl(s.id))*cutS()),supAt=(s,l)=>s.id==='fix'?Math.round((s.price+6*wv())*(G.inf?Math.pow(1.6,G.inf.fix):1)):Math.round(s.price*(l+1)*(l>=5?1+(l-4)*.2:1)*(l>=15?Math.pow(s.g||1.22,Math.min(l,30)-15)*Math.pow(Math.min(s.g||1.22,1.1),Math.max(0,l-30)):1)/10)*10;
 const dots=(l,n)=>'<span>'+l+' '+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'f':'')+'"></i>').join('')+'</span>';
 const buyBtn=(a,id,c,label)=>'<button class="px go" data-a="'+a+'" data-id="'+id+'"'+(S.pts<c?' aria-disabled="true"':'')+'>'+label+' <span class="nw">'+c+'粒</span></button>';
