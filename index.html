@@ -224,7 +224,7 @@ h1{margin:0;font-weight:400;font-size:clamp(40px,10.5vmin,84px);line-height:1.05
     <div class="tabs" role="tablist"><kbd class="kb" style="align-self:center">Q</kbd><button role="tab" data-tab="w">豆武器</button><button role="tab" data-tab="k">スロット</button><button role="tab" data-tab="b">豆の種類</button><button role="tab" data-tab="s">守りとお供</button><button role="tab" data-tab="g" hidden>ご利益</button><kbd class="kb" style="align-self:center">E</kbd></div>
   </div>
   <div class="list" id="list"></div>
-  <div class="foot"><p><span id="have"></span>　<span id="next"></span></p><button class="px" id="bTitle" data-a="home">タイトルに戻る</button><button class="px go" id="bNext" data-k="N">次の波へ</button></div>
+  <div class="foot"><p><span id="have"></span>　<span id="next"></span></p><button class="px" id="bTitle" data-a="home">タイトルに戻る</button><button class="px sw" id="bAuto" data-a="autonext" aria-pressed="false"><span>波のあと、そのまま次へ</span><i>OFF</i></button><button class="px go" id="bNext" data-k="N">次の波へ</button></div>
 </section>
 <script>
 'use strict';
@@ -1778,7 +1778,11 @@ function waveEnd(){
   if(n===sbGoal()&&S.asc.sb&&!S.asc.sbw[S.asc.sb]){S.asc.sbw[S.asc.sb]=1;S.asc.mame+=30;ex='しばり「'+sbOf(S.asc.sb).name+'」達成！ 年豆 +30、威力・福豆 +'+5*sbN()+'%'}if(G.all0!=null)S.asc.last=Math.max(0,Math.round(S.asc.all-G.all0));if(n%10===0)S.asc.mile[n]=Math.round(S.asc.yr);S.wave=n+1;S.hp=Math.min(maxHp(),S.hp+10);clearField();checkAch();save();syncRun();
   if(n===LAST*2){G.mode='clear';card('<h2>裏の鬼退治、<br>成功！</h2><p>夜の鬼ヶ島の奥まで、豆をまききった。'+(ex?ex+'。':'')+'この先も、まだ節分は続く。</p><div class="row"><button class="px go" data-a="shop">まだまだ続ける</button><button class="px ny" data-a="asc">年越し</button></div>');refresh()}
   else if(n===LAST){G.mode='clear';card('<h2>福は内！<br>鬼退治、成功！</h2><p>鬼神 大嶽丸を打ち破り、すべての里に春が来た。退治した鬼は全部で'+S.kills+'体。ここから先は、夜の色に染まった「裏」の200波が待っている。年越しして、新しい年をはじめることもできる。'+(ex?'<br>'+ex:'')+'</p><div class="row"><button class="px go" data-a="shop">まだまだ続ける</button><button class="px ny" data-a="asc">年越し</button></div>');refresh()}
+  else if(autoNext()&&!G.reb){refresh();startWave(S.wave);popTxt(W/2,GY+8,'福豆 +'+b,'#ffe23a');if(ex)toast(ex)}
   else{G.mode='next';openShop(waveName(n)+'クリア！ 福豆 +'+b+(ex?'　'+ex:''))}}
+/* 「波のあと、そのまま次へ」… 豆屋を出さずに次の波を始める。端末ごとの好みで localStorage の mamemaki-auto に置き、S には入れない */
+const autoNext=()=>lsGet('mamemaki-auto')==='1';
+function autoUI(){const b=$('bAuto');if(!b)return;const on=autoNext();b.setAttribute('aria-pressed',on);b.querySelector('i').textContent=on?'ON':'OFF';b.hidden=$('bNext').hidden||back==='play'}
 
 /* =====================================================================
    5. 描画
@@ -1940,9 +1944,9 @@ function menuMove(L,dx,dy){
     for(const b of list){if(b===cur)continue;const r=b.getBoundingClientRect(),x=r.left+r.width/2-ax,y=r.top+r.height/2-ay,p=dx?x*dx:y*dy,q=Math.abs(dx?y:x);if(p<8||(dx&&q>20))continue;const s=p+q*2;if(s<bs){bs=s;best=b}}return best};
   if(!L.contains(cur)||cur.tagName!=='BUTTON'){focusBtn(btns(L)[0]);return}
   if(L.id!=='shop'){focusBtn(near(btns(L)));return}
-  const list=btns($('list')),zone=$('list').contains(cur)?'l':cur.id==='bNext'||cur.id==='bTitle'?'f':'t';
+  const list=btns($('list')),zone=$('list').contains(cur)?'l':cur.id==='bNext'||cur.id==='bTitle'||cur.id==='bAuto'?'f':'t';
   if(zone==='l'){const n=near(list);if(n)focusBtn(n);else if(dy>0)focusBtn($('bNext'));else if(dy<0)focusBtn(document.querySelector('[data-tab="'+tab+'"]'))}
-  else if(zone==='f'&&dx)focusBtn(near([$('bTitle'),$('bNext')].filter(b=>!b.hidden)));
+  else if(zone==='f'&&dx)focusBtn(near([$('bTitle'),$('bAuto'),$('bNext')].filter(b=>!b.hidden)));
   else if(zone==='f'){if(dy<0){const b=$('list').getBoundingClientRect().bottom;focusBtn(list.filter(x=>x.getBoundingClientRect().top<b).pop()||list[0])}}
   else if(dy>0)focusBtn(list[0]);else focusBtn(near([...document.querySelectorAll('[data-tab]:not([hidden])')]))}
 const DIR={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
@@ -1960,7 +1964,7 @@ function menuKey(L,c,rep){
   else if(G.mode==='pause'&&(c==='Escape'||c==='KeyP'))act('resume');
   else if(G.mode==='pause'&&c==='KeyB'){G.mode='play';openShop()}}
 let back='play',fromT=false; // fromT … タイトルの「豆屋」から入った（EscとBでタイトルへ戻る）
-function openShop(msg,to){fromT=G.mode==='title';back=G.mode==='play'?'play':to||'next';G.mode='shop';G.down=false;closeAll();$('shop').classList.add('on');$('shopMsg').textContent=msg||'いらっしゃい！';$('bTitle').hidden=back==='play';$('bNext').textContent=back==='play'?'庭にもどる':back==='inf'?'無限まめまきへ':waveName(S.wave)+'へ';
+function openShop(msg,to){fromT=G.mode==='title';back=G.mode==='play'?'play':to||'next';G.mode='shop';G.down=false;closeAll();$('shop').classList.add('on');$('shopMsg').textContent=msg||'いらっしゃい！';$('bTitle').hidden=back==='play';$('bNext').textContent=back==='play'?'庭にもどる':back==='inf'?'無限まめまきへ':waveName(S.wave)+'へ';autoUI();
   $('next').textContent=S.wave%5===0&&back==='next'?'次は大物が来る。備えはいいか':S.wave>1&&stageOf(S.wave)!==stageOf(S.wave-1)&&back==='next'?'次の舞台は「'+THEMES[stageOf(S.wave)].name+'」':'';renderShop(true);menuOpen()}
 function titleShop(){if(G.mode==='title'&&!$('bShopT').hidden)openShop()}
 function leaveShop(){if(G.mode!=='shop')return;save();if(back==='play'){closeAll();G.mode='play';refresh()}else if(back==='inf')startInf();else{if(S.hp<=0)S.hp=maxHp();startWave(S.wave)}}
@@ -2070,6 +2074,7 @@ function act(a,id){
   else if(a==='bulk'){const[k,i]=id.split(':');if(BULK[k])bulkBuy(k,i)}
   else if(a==='inf'){startInf();return}
   else if(a==='day'){startInf(true);return}
+  else if(a==='autonext'){const v=!autoNext();lsSet('mamemaki-auto',v?'1':'0');autoUI();Snd.play(v?'buy':'tink');return}
   else if(a==='infsw'){const v=!superOn();lsSet('mamemaki-super',v?'1':'0');infUI();Snd.play(v?'buy':'tink');return}
   else if(a==='inflv'){const v=SUPLV[SUPLV.indexOf(supLv())+(+id)];if(v===undefined){Snd.play('no');return}lsSet('mamemaki-super-lv',String(v));lsSet('mamemaki-super','1');infUI();Snd.play('throw');return}
   else if(a==='infshop'){openShop('次はもっと耐えよう','inf');return}
