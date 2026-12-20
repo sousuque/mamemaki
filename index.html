@@ -1221,6 +1221,8 @@ const FASTRE={cibs:1,hawk:1},reMul=id=>(FASTRE[id]?Math.max(.12,Math.pow(.947,lv
 function perk(w,l){if(w.id==='hand'){const n=[[5,'二粒いっぺんに投げる'],[10,'豆が鬼を三体まで貫く'],[15,'豆が当たると弾ける'],[20,'三粒になって鬼を追い、五体まで貫く'],[25,'豆が燃え上がる'],[30,'「豆神の手」に目覚める'],[35,'盾も鎧も鬼も、すべて貫く「貫通豆」になる'],[40,'六粒いっぺんに投げる'],[50,'「豆まき大明神」になる'],[60,'十粒いっぺんに投げる'],[70,'「豆まき大明神・極」になる']].find(v=>v[0]>l);return n?'Lv'+n[0]+'で'+n[1]:l<maxLv(w.id)?'限界突破！ 1Lvごとに威力1.2倍':'豆の神、ここに降臨。'}
   const n=[5,10,15,20,30,40,50,60].find(v=>v>l);if(!n&&l<maxLv(w.id))return'限界突破！ 1Lvごとに威力1.12倍';if(n===50||n===60)return'Lv'+n+'で威力さらに'+(n===50?'1.5':'2')+'倍';if(n>15)return'Lv'+n+'で'+(n===20?(w.mag?'装弾数2倍、':'')+'装填がさらに2割短くなる':n===30?(BULLET[w.type]?'同時発射がさらに増える':'威力さらに1.5倍'):'威力2倍');if(!n)return'すべての力を引き出した！';
   return'Lv'+n+'で'+(n===5?(w.mag?'装弾数1.5倍':w.blast?'範囲が広がる':'威力さらに1.2倍'):n===10?(w.blast?'範囲がさらに広がる':BULLET[w.type]?'鬼をもう一体貫く':'威力さらに1.2倍'):(BULLET[w.type]?'同時発射が増える':'威力さらに1.5倍'))}
+/* 豆の「装填」はクールタイムのある武器（弾数なしで連射が1より遅いもの）にも半分だけ効く。全部効くと手投げ最強の約束をこえるため */
+const cdBean=(w,bn)=>w.rate<1&&bn.reload?1-(1-bn.reload)/2:1;
 function upInfo(w){const l=S.w[w.id],base=w.mag?w.reload:1/w.rate,show=k=>{S.w[w.id]=k;const r=[Math.round(w.dmg*lvMul(w.id))+(w.id==='hand'&&handN(k)>1?'×'+handN(k)+'粒':''),(base*reMul(w.id)).toFixed(2)];S.w[w.id]=l;return r},a=show(l),b=l<maxLv(w.id)?show(l+1):null;
   return'<div class="st up"><span>威力 '+a[0]+(b?' → '+b[0]:'')+'</span><span>'+'装填 '+a[1]+(b?' → '+b[1]:'')+'秒</span>'+(w.type==='roll'?'<span>長さ '+rollSize(l).len+(b?' → '+rollSize(l+1).len:'')+'</span><span>太さ '+rollSize(l).th+(b?' → '+rollSize(l+1).th:'')+'</span>':'')+growInfo(w)+'<span class="pk">'+perk(w,l)+'</span></div>'}
 /* ----- セーブ -----
@@ -1483,7 +1485,7 @@ function fire(id){
   const w=WP[id],s=G.st[id],bn=bean(),h=hand(),a=aimA(),dm=w.dmg*lvMul(id)*(bn.dmg||1)*wkK(id)*dk('dmg');
   if(s.cd>0||s.rl>0)return false;
   let rate=up(id,'rate',w.rate)*(bn.rate||1)*eto('rate');if(w.spin){G.spin=Math.min(1,G.spin+.05);rate*=.25+.75*G.spin}
-  s.cd=1/rate*(w.mag?1:reMul(id));s.max=s.cd;const ex2=extra(id),bl=blastOf(id),pc=lv(id)>=10?1:0;s.idle=0;
+  s.cd=1/rate*(w.mag?1:reMul(id)*cdBean(w,bn));s.max=s.cd;const ex2=extra(id),bl=blastOf(id),pc=lv(id)>=10?1:0;s.idle=0;
   if(w.mag){s.ammo--;if(s.ammo<=0){s.rl=w.reload*(bn.reload||1)*reMul(id);s.rmax=s.rl}}
   if(bn.double&&R()<bn.double){s.cd=Math.min(s.cd,.08);if(w.mag&&s.rl<=0)s.ammo++}
   const gl=GUN_ART[id].w-GUN_ART[id].g[0],mx=h.x+Math.cos(a)*gl,my=h.y+Math.sin(a)*gl-2,tx=G.aim.x,ty=G.aim.y;
