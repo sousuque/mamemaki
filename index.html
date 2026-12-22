@@ -362,7 +362,7 @@ const BLESS=[
 /* しばり。年越しのときに一つ選ぶ。しばったまま第SBW波をこえると達成（年豆と、達成数×5%の威力・福豆） */
 const SBW=100,sbGoal=()=>bu('shinan')?80:SBW,SHIBARI=[
  {id:'hand',name:'手投げだけ',desc:'手投げのほかの豆武器を買えない'},
- {id:'soy',name:'煎り大豆だけ',desc:'豆の種類を買えない（豆蔵の鍵があっても煎り大豆）'},
+ {id:'soy',name:'煎り大豆だけ',desc:'この年は煎り大豆だけ（豆蔵の鍵の豆は蔵にしまい、次の年越しでもどる）'},
  {id:'nofence',name:'竹垣なし',desc:'竹垣の増築・補強・棟梁・柊いわし・だるまをそなえられない'},
  {id:'nopet',name:'お供なし',desc:'豆柴・雉・猿を仲間にできない'}];
 /* 干支。年越しのたびに一つ進む（1回目が子年）。k は効く所 */
@@ -941,9 +941,9 @@ const HOMES={
 };
 
 /* ---------- 文字をドットに（数字は3x5の自作） ---------- */
-const NUM={'0':'75557','1':'26227','2':'71747','3':'71717','4':'55711','5':'74717','6':'74757','7':'71122','8':'75757','9':'75717','+':'02720'};
-function numArt(s,col){const k=s+col;if(!numArt.c[k]){const p=new Pix(s.length*4,5);[...s].forEach((ch,i)=>[...NUM[ch]].forEach((v,y)=>{for(let x=0;x<3;x++)if(+v&4>>x)p.set(i*4+x,y,col)}));numArt.c[k]=p.canvas()}return numArt.c[k]}
-numArt.c={};
+const NUM={'0':'75557','1':'26227','2':'71747','3':'71717','4':'55711','5':'74717','6':'74757','7':'71122','8':'75757','9':'75717','+':'02720','e':'75747'};
+function numArt(s,col){const k=s+col;if(!numArt.c[k]){if(++numArt.n>2000){numArt.c={};numArt.n=1}const p=new Pix(s.length*4,5);[...s].forEach((ch,i)=>[...NUM[ch]||'00000'].forEach((v,y)=>{for(let x=0;x<3;x++)if(+v&4>>x)p.set(i*4+x,y,col)}));numArt.c[k]=p.canvas()}return numArt.c[k]}
+numArt.c={};numArt.n=0;
 function txtArt(s,col,size=16,line=INK){const k=s+col+size;if(!txtArt.c[k]){const m=cvs(s.length*size+4,size+6),g=m.getContext('2d',{willReadFrequently:true});g.font=size+"px DotGothic16,'MS Gothic',monospace";g.textBaseline='top';g.fillStyle='#fff';g.fillText(s,1,2);const d=g.getImageData(0,0,m.width,m.height).data,p=new Pix(m.width,m.height);for(let i=0;i<m.width*m.height;i++)if(d[i*4+3]>110)p.d[i]=col;txtArt.c[k]=p.canvas(line)}return txtArt.c[k]}
 txtArt.c={};
 </script>
@@ -1258,7 +1258,7 @@ function tidy(d){
   // その年の稼ぎ（近道用）。まだ年越ししたことがなければ、生涯の福豆がそのまま今年の稼ぎ
   if(!(a&&typeof a.yr==='number'))o.asc.yr=o.asc.n?0:o.asc.all;
   // やりこみ
-  o.asc.sb=a&&sbOf(a.sb)?a.sb:'';o.asc.sbw=pick(a&&a.sbw,()=>1);o.asc.lim=pick(a&&a.lim,()=>3);
+  o.asc.sb=a&&sbOf(a.sb)?a.sb:'';o.asc.sbw=pick(a&&a.sbw,()=>1);{const k=a&&a.kura;delete o.asc.kura;if(k&&typeof k==='object'){const b=arr(k.b).filter(x=>BP[x]);o.asc.kura={b,bean:b.includes(k.bean)?k.bean:'soy',usu:k.usu?1:0}}}o.asc.lim=pick(a&&a.lim,()=>3);
   o.zk=pick(d.zk,()=>1e12);o.wk=pick(d.wk,()=>1e12);o.ach=pick(d.ach,()=>1);o.blog=pick(d.blog,()=>1e6);
   o.reb=Object.fromEntries(Object.entries(d.reb&&typeof d.reb==='object'?d.reb:{}).filter(([k,v])=>/^\d{1,3}$/.test(k)&&v&&typeof v==='object').map(([k,v])=>[k,{s:num(v.s,0,10,0),t:num(v.t,0,1e6,0)}]));
   const dy=d.daily&&typeof d.daily==='object'?d.daily:{};o.daily={d:typeof dy.d==='string'?dy.d.slice(0,10):'',t:num(dy.t,0,1e7,0),L:num(dy.L,0,1e5,0),n:num(dy.n,0,1e6,0),g:num(dy.g,0,1,0),r:num(dy.r,0,1,0)};
@@ -1474,7 +1474,9 @@ function boom(x,y,r,dmg,o={}){
 
 /* ----- 粒と数字 ----- */
 function spark(x,y,cols,n,v=80){for(let i=0;i<n&&G.fx.length<420;i++){const a=R()*TAU,s=R()*v;G.fx.push({k:'p',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,g:200,t:.3+R()*.4,c:cols[Math.floor(R()*cols.length)],s:R()>.5?2:1})}}
-function popNum(x,y,n,c,t=.6){if(G.pop.length<70)G.pop.push({img:numArt(String(n),c),x,y,t,s:String(n)[0]==='+'?2:1})}
+/* 10の21乗からは String() が「1.2e+21」になるので、「1e21」に縮める */
+const numStr=n=>typeof n==='number'&&n>=1e21?isFinite(n)?n.toExponential(0).replace('+',''):'9e999':String(n);
+function popNum(x,y,n,c,t=.6){if(G.pop.length<70)G.pop.push({img:numArt(numStr(n),c),x,y,t,s:String(n)[0]==='+'?2:1})}
 function popTxt(x,y,s,c){G.pop.push({img:txtArt(s,c),x,y,t:1,s:1})}
 
 /* ----- 撃つ ----- */
@@ -2194,7 +2196,9 @@ function ascend(){if(!canAsc())return;const A=S.asc,g=ascGain(),t0=A.toshi,sw=sc
   if(sn)for(const k of['wall','daiku','iwashi','ult','okame','neko'])if(!(A.sb==='nofence'&&/^(wall|daiku|iwashi)$/.test(k)))sup[k]=sn;
   if(c){sup.fence=c;sup.wall=Math.max(sup.wall||0,c)}if(pn&&A.sb!=='nopet')for(const k of['shiba','kiji','saru'])sup[k]=pn;
   const o={...S,pts:[0,500,5000,50000][bu('tane')]+[0,2e5,1e6,5e6][bu('tane2')]+lump,wave:sw,w:{hand:Math.max([1,5,10,15][bu('kaden')],[0,20,25][bu('kaden2')])},bl:{},sup,cur:'hand',belt:['hand'],evo:{},bean2:'',bean3:''};
-  if(!bu('kura')||A.sb==='soy'){o.b=['soy'];o.bean='soy';o.usu=0}
+  /* 豆蔵の鍵があれば豆と合わせ臼を持ちこす。しばり「煎り大豆だけ」の年は蔵（A.kura）にしまい、次の年越しで取りだす */
+  const kr=bu('kura')?{b:[...new Set([...S.b,...(A.kura?A.kura.b:[])])],bean:A.kura?A.kura.bean:S.bean,usu:S.usu||(A.kura?A.kura.usu:0)}:null;delete A.kura;
+  if(kr&&A.sb!=='soy')Object.assign(o,kr);else{if(kr)A.kura=kr;o.b=['soy'];o.bean='soy';o.usu=0}
   S=o;S.hp=maxHp();G.cur='hand';G.ult=0;G.pets=[];clearField();buildSlots();hudV='';save();lsSet(BAK,memSave);Snd.play('ult');
   card('<h2>あけまして、福は内！</h2><p>'+A.n+'度目の年越し。年が'+t0+'から'+A.toshi+'になり、年豆を'+g*ASCM+'粒授かった。今年は'+etoOf(A.n).n+'年（'+etoOf(A.n).d+'）。'+(A.sb?'しばりは「'+sbOf(A.sb).name+'」。':'')+'</p><p>威力・福豆 +'+ascPct(A.toshi)+'%で、'+(sw>1?'近道して第'+sw+'波から新しい年をはじめよう。とばした波のぶん、福豆を'+lump+'粒持っていく。':'第1波から新しい年をはじめよう。')+'</p><div class="row"><button class="px go" data-a="goriyaku" data-f>ご利益を授かる</button></div>');refresh()}
 /* お賽銭箱。10分以上あけて開くと、あいだの福豆を受けとる */
@@ -2273,11 +2277,12 @@ function goFull(){try{if(document.fullscreenElement)document.exitFullscreen();el
 
 /* ----- はじまり ----- */
 let last=0;
-function loop(t){const dt=Math.min(.033,(t-last)/1000||.016);last=t;
+function loop(t){requestAnimationFrame(loop); // 途中で失敗しても、画面が止まったままにならないよう先に予約する
+  const dt=Math.min(.033,(t-last)/1000||.016);last=t;
   if(G.mode==='play'||G.mode==='title'){G.aim.x=clamp(G.aim.x,0,W);G.aim.y=clamp(G.aim.y,0,H);step(dt)}
   if(G.mode==='play'&&Date.now()-lastSave>4000)save();
   taps.clear();
-  draw();hudTick();requestAnimationFrame(loop)}
+  draw();hudTick()}
 function start(d){
   hosoA=[drawHoso(0),drawHoso(1)];shipA=drawShip();heroA=[0,1,2,3].map(drawHero);dogA=[drawDog(0),drawDog(1)];kijiA=[drawKiji(0),drawKiji(1)];saruA=[drawSaru(0),drawSaru(1)];darumaA=supIcon('daruma');postA=drawPost(LOOKS[6].col);evoA={shiba:dogA.map(goldOf),kiji:kijiA.map(goldOf),saru:saruA.map(goldOf)};{const p=new Pix(22,21);p.ell(11,15,10,5.4,INK).ell(11,14.6,9,4.6,'#8a5230').rect(2,6,18,9,'#8a5230').rect(2,6,18,2,'#b87a45').ell(11,6,9,3,'#5a3420').ell(11,6,7,2,'#2b1020');for(const[x,y]of[[8,5],[12,6],[14,5]])p.ell(x,y,1.6,1.2,'#f0c060');p.line(15,1,20,6,'#b87a45',2);usuUrl=url(p.canvas())}iw=supIcon('iwashi');
   for(const w of WEAPONS)gunUrl[w.id]=url(GUN_ART[w.id].img);for(const b of BEANS)beanUrl[b.id]=url(beanIcon(b));for(const s of SUPPORTS){const c=supIcon(s.id);supUrl[s.id]={u:url(c),w:c.width,h:c.height}}
